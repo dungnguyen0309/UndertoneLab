@@ -20,10 +20,7 @@ export default function DatasetsPage() {
     <>
       <div className="page-intro">
         <h1>My datasets</h1>
-        <p>
-          Your own collections, such as a ministry's statements or a state broadcaster's articles, scored by country and
-          year. Uploads are stored in the app's database.
-        </p>
+        <p>Your own texts, scored by country and year.</p>
       </div>
 
       <div className="grid-2">
@@ -52,20 +49,20 @@ export default function DatasetsPage() {
                 <input id="dataset-keywords" type="text" value={keywords} onChange={(e) => setKeywords(e.target.value)}
                   aria-describedby="dataset-keywords-hint" />
                 <span className="hint" id="dataset-keywords-hint">
-                  Three examples to start from. Separate with commas; end a word with * for any ending.
+                  Separate with commas; end a keyword with * for any ending.
                 </span>
               </div>
             </div>
             <p className="small muted">
               Scored with {dictionaries.custom ? "your custom dictionaries" : "the default dictionaries"}{" "}
-              (<Link to="/dictionaries">change</Link>). Anyone with a dataset's link can view it; only this browser can
+              (<Link to="/dictionaries">edit</Link>). Anyone with a dataset's link can view it; only this browser can
               change or delete it. Do not upload confidential texts.
             </p>
           </CsvUploader>
         </div>
 
         <div className="card">
-          <h2>Your datasets</h2>
+          <h2>Saved in this browser</h2>
           {saved.length ? (
             <ul className="sentences" data-testid="saved-datasets">
               {saved.map((d) => (
@@ -73,12 +70,12 @@ export default function DatasetsPage() {
                   <Link to={`/datasets/${d.id}`}>{d.name}</Link>
                   <span className="score">created {new Date(d.createdAt).toLocaleDateString()}</span>
                   <button type="button" className="btn link small" style={{ marginLeft: 8 }}
-                    aria-label={`Forget ${d.name}`} onClick={() => storage.forgetDataset(d.id)}>forget</button>
+                    aria-label={`Remove ${d.name} from My datasets`} onClick={() => storage.forgetDataset(d.id)}>Remove</button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="empty">None yet. Datasets you create are remembered in this browser.</p>
+            <p className="empty">No datasets yet.</p>
           )}
           <form className="stack" style={{ marginTop: 16 }} onSubmit={(e) => {
             e.preventDefault();

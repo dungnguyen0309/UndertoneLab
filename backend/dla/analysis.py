@@ -55,7 +55,7 @@ METRICS = {
                      False),
     "hostility": ("Hostile words / 1,000", "Hostile dictionary words per 1,000 words", True),
     "cooperation": ("Cooperative words / 1,000", "Cooperative dictionary words per 1,000 words", False),
-    "vader_mean": ("Avg sentiment (VADER)",
+    "vader_mean": ("Average sentiment (VADER)",
                    "Average sentence sentiment from VADER, a general-purpose model: −1 negative to +1 positive", False),
     "negative_share": ("Share of negative sentences", "Share of sentences VADER scores at −0.05 or below", True),
 }
@@ -119,10 +119,10 @@ def normalize_terms(terms):
 def validate_terms(terms, what="term list"):
     """Raise ValueError if a user-supplied list is too long or has an overlong term."""
     if len(terms) > MAX_TERMS:
-        raise ValueError(f"The {what} has {len(terms)} entries; the maximum is {MAX_TERMS}.")
+        raise ValueError(f"The {what} has {len(terms)} terms; the maximum is {MAX_TERMS}.")
     too_long = [t for t in terms if len(t) > MAX_TERM_LENGTH]
     if too_long:
-        raise ValueError(f"Entries in the {what} must be at most {MAX_TERM_LENGTH} characters "
+        raise ValueError(f"Terms in the {what} must be at most {MAX_TERM_LENGTH} characters "
                          f'("{too_long[0][:20]}…").')
 
 

@@ -13,19 +13,18 @@ export default function MethodPage() {
           same scores, and every number can be traced back to the words and sentences that produced it.
         </p>
       </div>
-      <div className="grid-2 method">
-        <div className="card prose">
+      <div className="card prose method">
           <h2>Diplomatic dictionaries</h2>
           <p>
-            Two word lists count <em>hostile</em> vocabulary (aggression, hegemony, sanctions, interference…) and{" "}
-            <em>cooperative</em> vocabulary (dialogue, mutual, partnership, win-win…). Hits are normalised per 1,000 words
-            so long and short texts are comparable. The lists can be <Link to="/dictionaries">edited</Link>.
+            Two dictionaries count <em>hostile</em> terms (aggression, hegemony, sanctions, interference…) and{" "}
+            <em>cooperative</em> terms (dialogue, mutual, partnership, win-win…). Counts are given per 1,000 words
+            so long and short texts are comparable. The dictionaries can be <Link to="/dictionaries">edited</Link>.
           </p>
 
           <h2>VADER sentiment</h2>
           <p>
             VADER (Hutto &amp; Gilbert 2014) gives every sentence a compound score from −1 (negative) to +1 (positive).
-            The app reports the mean and the share of sentences at or below −0.05.
+            The app reports the average and the share of sentences at or below −0.05.
           </p>
 
           <h2>Metrics</h2>
@@ -44,9 +43,9 @@ export default function MethodPage() {
             the totals, so a long speech weighs more than a short note.
           </p>
 
-          <h2>Turning points</h2>
+          <h2>Biggest shifts</h2>
           <p>
-            &quot;Biggest shifts&quot; lists the largest changes in a metric from one statement to the country&apos;s next one. They
+            &quot;Biggest shifts&quot; lists the largest changes in a metric from one speech to the country&apos;s next one. They
             point to speeches worth reading closely. They are not proof that policy changed.
           </p>
 
@@ -62,11 +61,9 @@ export default function MethodPage() {
           )}
 
           <h2>Data</h2>
-          <p>{meta.citation}. The corpus is released under CC0. Statements are scored once with the default dictionaries,
+          <p>{meta.citation}. The corpus is released under CC0. Speeches are scored once with the default dictionaries,
             and their full texts are stored for close reading and listening.</p>
-        </div>
 
-        <div className="card prose">
           <h2>Limitations</h2>
           <ul>
             <li>Word counting ignores context: &quot;we do not seek confrontation&quot; still counts one hostile word, and irony is
@@ -102,7 +99,6 @@ export default function MethodPage() {
             Cite the UN speeches as {meta.citation}. Cite the scores as Nguyen, T. D. (2026). <i>Undertone Lab</i>{" "}
             (version {meta.version}) [Computer software]. {window.location.origin}, with the date you used it.
           </p>
-        </div>
       </div>
     </>
   );

@@ -182,7 +182,7 @@ export default function FlagLine({ matrix, metricLabel, format, year, onYearChan
       p.targetHeight = heightOf(slot.value);
       p.pole.setHalfMast(slot.value === null);
       const first = matrix.values[slot.code]?.findIndex((v) => v !== null) ?? -1;
-      const text = slot.value === null ? (first < 0 || yearIndex < first ? "no statement yet" : "no statement")
+      const text = slot.value === null ? (first < 0 || yearIndex < first ? "no speech yet" : "no speech")
         : format(slot.value);
       if (text !== p.valueText) {
         if (p.value) disposeGroup(p.value);
@@ -242,15 +242,15 @@ export default function FlagLine({ matrix, metricLabel, format, year, onYearChan
         {tipCode !== null && tipSlot && (
           <div className="tooltip view3d-tip" ref={tip.ref}>
             <div className="year">{speakerName(tipCode, year, names[tipCode] ?? tipCode)} · {year}</div>
-            <div>{tipSlot.value === null ? "No statement this year"
+            <div>{tipSlot.value === null ? "No speech this year"
               : <><strong>{format(tipSlot.value)}</strong> {metricLabel}</>}</div>
           </div>
         )}
       </div>
       <YearPlayer years={matrix.years} year={year} onYearChange={onYearChange} label="Year shown by the flags" />
       <p className="small muted">
-        Pole height: {metricLabel}.{average !== null && <> Blue line: all-country average, {format(average)}.</>}{" "}
-        Half-mast: no statement that year. Select a flag to read the speech.
+        Pole height: {metricLabel}.{average !== null && <> Blue line: UN average, {format(average)}.</>}{" "}
+        Half-mast: no speech that year. Select a flag to read the speech.
       </p>
     </div>
   );

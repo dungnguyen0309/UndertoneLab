@@ -6,13 +6,13 @@ import { useDictionaries, useDocumentTitle, useMeta } from "../lib/hooks";
 import { storage } from "../lib/storage";
 import { checkTerms, joinTerms, parseTerms, sameTerms } from "../lib/terms";
 
-const TABS = [["edit", "Word lists"], ["counts", "Word counts"]] as const;
+const TABS = [["edit", "Terms"], ["counts", "Term counts"]] as const;
 
 export default function DictionariesPage() {
   const [params, setParams] = useSearchParams();
   const tab = params.get("v") === "counts" ? "counts" : "edit";
   const choose = (next: typeof tab) => setParams(next === "edit" ? {} : { v: next }, { replace: true });
-  useDocumentTitle(tab === "counts" ? "Word counts · Dictionaries" : "Dictionaries");
+  useDocumentTitle(tab === "counts" ? "Term counts · Dictionaries" : "Dictionaries");
   const meta = useMeta();
   const current = useDictionaries();
   const [hostile, setHostile] = useState(joinTerms(current.hostile));
@@ -32,7 +32,7 @@ export default function DictionariesPage() {
     if (problem) return;
     const ok = storage.saveDictionaries(isDefault ? null : { hostile: hostileTerms, cooperative: coopTerms });
     setMessage(ok ? { kind: "info", text: isDefault ? "Using the default dictionaries." : "Saved in this browser." }
-      : { kind: "error", text: "Your browser blocked saving (private mode?)." });
+      : { kind: "error", text: "Your browser blocked saving. Allow site data or leave private browsing, then save again." });
   };
 
   const reset = () => {
@@ -49,14 +49,14 @@ export default function DictionariesPage() {
     setCooperative(undo.cooperative);
     storage.saveDictionaries(undo.saved);
     setUndo(null);
-    setMessage({ kind: "info", text: "Your lists are back." });
+    setMessage({ kind: "info", text: "Your custom dictionaries are back." });
   };
 
   return (
     <>
       <div className="page-intro">
         <h1>Dictionaries</h1>
-        <p>The word lists behind the hostility and cooperation scores.</p>
+        <p>The terms counted as hostile or cooperative.</p>
       </div>
       <div className="view-tabs" role="tablist" aria-label="Dictionaries" onKeyDown={(e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -74,20 +74,20 @@ export default function DictionariesPage() {
           <>
             <Notice kind={current.custom ? "warn" : "info"}>
               {current.custom
-                ? "You are using custom dictionaries. Your texts are not compared with UN speeches, which were scored with the defaults."
+                ? "You are using custom dictionaries. Your texts are not compared with UN speeches, which were scored with the default dictionaries."
                 : "You are using the default dictionaries."}
             </Notice>
             <div className="grid-2 even">
               <div className="card">
                 <div className="field">
-                  <label htmlFor="hostile-terms">Hostile words <span className="hint">({hostileTerms.length})</span></label>
+                  <label htmlFor="hostile-terms">Hostile terms <span className="hint">({hostileTerms.length})</span></label>
                   <textarea id="hostile-terms" rows={14} value={hostile} aria-describedby="terms-hint"
                     onChange={(e) => setHostile(e.target.value)} />
                 </div>
               </div>
               <div className="card">
                 <div className="field">
-                  <label htmlFor="coop-terms">Cooperative words <span className="hint">({coopTerms.length})</span></label>
+                  <label htmlFor="coop-terms">Cooperative terms <span className="hint">({coopTerms.length})</span></label>
                   <textarea id="coop-terms" rows={14} value={cooperative} aria-describedby="terms-hint"
                     onChange={(e) => setCooperative(e.target.value)} />
                 </div>

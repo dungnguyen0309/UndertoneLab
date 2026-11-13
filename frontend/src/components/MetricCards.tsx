@@ -42,7 +42,7 @@ function MetricDefinitions() {
   const meta = useMeta();
   return (
     <details className="table-view metric-definitions">
-      <summary>What these measures mean</summary>
+      <summary>What these metrics mean</summary>
       <dl className="defs">
         {meta.metrics.map((m) => (
           <div key={m.id} style={{ display: "contents" }}>

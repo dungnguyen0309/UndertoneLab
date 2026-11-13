@@ -128,7 +128,7 @@ def statement(country: str, year: int, db: Session = Depends(get_db)):
     row = db.scalars(select(UNCountryYear).where(UNCountryYear.country_code == code,
                                                  UNCountryYear.year == year)).first()
     if row is None:
-        raise HTTPException(status_code=404, detail=f"No General Debate statement for {code} in {year}.")
+        raise HTTPException(status_code=404, detail=f"No General Debate speech by {code} in {year}.")
     counts = {c: getattr(row, c) for c in analysis.COUNT_COLUMNS}
     sentences = db.scalars(select(UNSentence).where(UNSentence.country_code == code, UNSentence.year == year)
                            .order_by(UNSentence.id)).all()
@@ -152,7 +152,7 @@ def statement_text(country: str, year: int, db: Session = Depends(get_db)):
     code = normalize_code(country)
     row = db.get(UNText, (code, year))
     if row is None:
-        raise HTTPException(status_code=404, detail=f"No full text of {code}'s {year} statement is loaded.")
+        raise HTTPException(status_code=404, detail=f"The full text of {code}'s {year} speech is not loaded.")
     text = zlib.decompress(row.body).decode("utf-8")
     return {"country": code, "year": year, "reading": analysis.reading_text(text, *DEFAULT_RX)}
 

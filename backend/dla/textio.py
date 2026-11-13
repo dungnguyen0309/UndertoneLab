@@ -22,10 +22,10 @@ def pdf_to_text(data: bytes) -> tuple[str, int]:
     try:
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted:
-            raise UnreadableFile("This PDF is password-protected.")
+            raise UnreadableFile("This PDF is password-protected. Remove the password or paste the text instead.")
         pages = [page.extract_text() or "" for page in reader.pages]
     except PdfReadError as err:
-        raise UnreadableFile("This file is not a readable PDF.") from err
+        raise UnreadableFile("This file is not a readable PDF. Paste the text instead.") from err
     return "\n".join(pages), len(pages)
 
 

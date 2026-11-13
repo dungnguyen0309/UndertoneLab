@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { api } from "../api/client";
 import type { CountryInfo, Matrix, NotableSentence, Statement, StatementText, UNSummary } from "../api/types";
 import CountryPicker from "../components/CountryPicker";
@@ -177,7 +177,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
       <div className="page-intro">
         <h1>UN General Debate, <span className="nowrap">{firstYear}–{lastYear}</span></h1>
         <p>
-          {plural(summary.statements, "statement")} by {plural(summary.countries.length, "delegation")}, scored with the
+          {plural(summary.statements, "speech", "speeches")} by {plural(summary.countries.length, "country", "countries")}, scored with the
           default dictionaries and VADER.
         </p>
       </div>
@@ -226,7 +226,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
               <div className="row chart-options">
                 <label className="checkbox">
                   <input type="checkbox" checked={showAverage} onChange={(e) => update({ avg: e.target.checked ? null : "0" })} />
-                  All-country average
+                  UN average
                 </label>
                 <label className="checkbox">
                   <input type="checkbox" checked={showEvents} onChange={(e) => update({ ev: e.target.checked ? null : "0" })} />
@@ -257,11 +257,11 @@ function Explorer({ summary }: { summary: UNSummary }) {
 
             <div className="card">
               <h2>Biggest shifts</h2>
-              <p className="muted small">Largest changes from one statement to the next. Pick a row to read that speech.</p>
+              <p className="muted small">Select a row to read the speech.</p>
               {!rangeOk ? <p className="empty">Choose a start year before the end year.</p>
                 : shifts.error ? <Notice kind="error" onRetry={shifts.reload}>{shifts.error}</Notice>
                 : !shifts.data ? <Loading />
-                : !shifts.data.length ? <p className="empty">Not enough data.</p> : (
+                : !shifts.data.length ? <p className="empty">Not enough speeches to compare. Widen the year range or add countries.</p> : (
                   <div className="table-wrap" tabIndex={0} role="region" aria-label="Biggest shifts">
                     <table>
                       <thead>
@@ -342,10 +342,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
                   <RhetoricSpace series={spaceSeries} onPick={openSpeech} />
                 </Suspense>
               )}
-            <p className="small muted">
-              Each line is one country&apos;s path through the years. Points above the shaded plane used more cooperative
-              than hostile words that year.
-            </p>
+            <p className="small muted">One line per country. Above the shaded plane: more cooperative than hostile words.</p>
             {spaceSeries.length > 0 && <SpaceTable series={spaceSeries} onPick={openSpeech} />}
           </div>
         )}
@@ -363,7 +360,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
       </div>
 
       <p className="muted small data-note">
-        Data: {meta.citation}. Texts are the official English versions. CC0 licence.{" "}
+        Data: <Link to="/method">UN General Debate Corpus</Link>, official English texts, CC0.{" "}
         <a href={api.un.exportUrl({})} download>Download all scores (CSV)</a>
       </p>
     </>
@@ -457,7 +454,7 @@ function YearTable({ matrix, year, names, label, format, onPick }: {
             </tbody>
           </table>
         </div>
-      ) : <p className="empty">No statements in {year}.</p>)}
+      ) : <p className="empty">No speeches in {year}.</p>)}
     </details>
   );
 }
@@ -477,7 +474,7 @@ function SpaceTable({ series, onPick }: {
         <div className="table-wrap tall" tabIndex={0} role="region" aria-label="Rhetoric space points">
           <table>
             <thead>
-              <tr><th>Country</th><th>Year</th><th className="num">Hostile / 1,000</th><th className="num">Cooperative / 1,000</th></tr>
+              <tr><th>Country</th><th>Year</th><th className="num">Hostile words / 1,000</th><th className="num">Cooperative words / 1,000</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -524,8 +521,7 @@ function RankingCard({ metric, year, names, colors, onPick }: {
       <div className="card-head ranking-head">
         <div>
           <h2>Country ranking</h2>
-          <p className="muted small">{metricLabel(metric, meta.metrics)} in {shownYear}, highest first. The year follows
-            the player above.</p>
+          <p className="muted small">{metricLabel(metric, meta.metrics)} in {shownYear}, highest first.</p>
         </div>
         <div className="field">
           <label htmlFor="rank-filter">Find a country</label>
@@ -540,7 +536,7 @@ function RankingCard({ metric, year, names, colors, onPick }: {
       )}
       {ranking.error ? <Notice kind="error" onRetry={ranking.reload}>{ranking.error}</Notice>
         : !ranking.data ? <Loading />
-        : !rows.length ? <p className="empty">No statements for this year.</p> : (
+        : !rows.length ? <p className="empty">No speeches for this year.</p> : (
           <>
             <div className="table-wrap tall" tabIndex={0} role="region" aria-label="Country ranking">
               <table className="ranking">
@@ -635,14 +631,14 @@ function CloseReading({ inChart, others, country, year, years, onChange }: {
         <h2 id="close-reading-title" tabIndex={-1}>Close reading</h2>
         <div className="row">
           <div className="field">
-            <label htmlFor="read-country">Delegation</label>
+            <label htmlFor="read-country">Country</label>
             <select id="read-country" value={country} onChange={(e) => onChange(e.target.value)}>
               {inChart.length > 0 && (
                 <optgroup label="In the chart">
                   {inChart.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                 </optgroup>
               )}
-              <optgroup label={inChart.length > 0 ? "Other delegations" : "All delegations"}>
+              <optgroup label={inChart.length > 0 ? "Other countries" : "All countries"}>
                 {others.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
               </optgroup>
             </select>
@@ -657,7 +653,7 @@ function CloseReading({ inChart, others, country, year, years, onChange }: {
       </div>
       {statement.error ? <Notice kind="error" onRetry={statement.reload}>{statement.error}</Notice>
         : !statement.data ? (statement.loading ? <div className="reading-loading"><Loading /></div>
-          : <p className="empty">No statement for this delegation.</p>) : (
+          : <p className="empty">No speeches by this country.</p>) : (
           <div style={{ opacity: statement.loading ? 0.6 : 1 }}>
             <div className="reading-head">
               <Suspense fallback={<div className="rostrum3d" />}>
@@ -731,7 +727,7 @@ function CloseReading({ inChart, others, country, year, years, onChange }: {
               </div>
             </div>
             <details className="table-view">
-              <summary>Keyword rates in this statement</summary>
+              <summary>Keyword rates in this speech</summary>
               <ul className="terms">
                 {Object.entries(statement.data.keywords).map(([k, v]) => (
                   <li key={k}>{metricLabel(`${KEYWORD_PREFIX}${k}`, meta.metrics).replace(" per 1,000 words", "")}{" "}

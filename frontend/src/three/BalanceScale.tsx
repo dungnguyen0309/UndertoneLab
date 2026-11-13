@@ -36,7 +36,7 @@ export function blockUnit(hostile: number, cooperative: number, max: number) {
 export function blockLabels(hits: number, terms: [string, number][], unit: number): string[] {
   const words: string[] = [];
   for (const [term, count] of terms) for (let i = 0; i < count && words.length < hits; i++) words.push(term);
-  while (words.length < hits) words.push("other dictionary words");
+  while (words.length < hits) words.push("other words");
   const labels: string[] = [];
   for (let i = 0; i < words.length; i += unit) labels.push([...new Set(words.slice(i, i + unit))].join(", "));
   return labels;
@@ -288,13 +288,13 @@ export default function BalanceScale({ hostile, cooperative, hostileTerms, coopT
   return (
     <div className="balance3d" data-ready={stage ? "true" : "false"}>
       <div className="balance3d-stage" ref={ref} role="img" aria-label={`A balance scale with ${hostile} hostile `
-        + `and ${cooperative} cooperative words; ${hostile > cooperative ? "it tips towards the hostile side"
-          : cooperative > hostile ? "it tips towards the cooperative side" : "it settles level"}.`} />
+        + `and ${cooperative} cooperative words; ${hostile > cooperative ? "it tips toward the hostile side"
+          : cooperative > hostile ? "it tips toward the cooperative side" : "it settles level"}.`} />
       {tip.item !== null && <div className="tooltip view3d-tip" ref={tip.ref}>{tip.item}</div>}
       <div className="row balance3d-bar">
         <button type="button" className="btn small" onClick={() => setRun(run + 1)}>Replay</button>
         <span className="small muted">
-          {hostile + cooperative === 0 ? "No dictionary words found."
+          {hostile + cooperative === 0 ? "No hostile or cooperative words found."
             : `Each block is ${unit === 1 ? "one word" : `${unit} words`}.`} The needle shows the tone balance
           {unAverage !== null ? "; gold marks the UN average" : ""}.
         </span>

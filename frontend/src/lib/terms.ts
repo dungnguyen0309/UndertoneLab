@@ -18,7 +18,7 @@ export function sameTerms(a: string[], b: string[]) {
 
 /** Problems with a user-edited term list, or null if it is fine. */
 export function checkTerms(terms: string[], maxTerms = 500, maxLength = 60): string | null {
-  if (terms.length > maxTerms) return `At most ${maxTerms} entries (this list has ${terms.length}).`;
+  if (terms.length > maxTerms) return `At most ${maxTerms} terms per dictionary (this one has ${terms.length}).`;
   const long = terms.find((t) => t.length > maxLength);
   if (long) return `Entries must be at most ${maxLength} characters ("${long.slice(0, 20)}…").`;
   return null;

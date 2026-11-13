@@ -90,7 +90,7 @@ describe("TrendChart", () => {
     );
     const legend = screen.getByRole("list", { name: "Legend" });
     expect(within(legend).getByText("Russia")).toBeInTheDocument();
-    expect(within(legend).getByText("All-country average")).toBeInTheDocument();
+    expect(within(legend).getByText("UN average")).toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(3);
     expect(within(table).getByText("-0.20")).toBeInTheDocument();

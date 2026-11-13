@@ -67,7 +67,7 @@ def get_dataset(dataset_id: str, db: Session) -> Dataset:
 def editable_dataset(dataset_id: str, db: Session, token: str | None) -> Dataset:
     dataset = get_dataset(dataset_id, db)
     if not token or not hmac.compare_digest(_hash(token), dataset.edit_token_hash):
-        raise HTTPException(status_code=403, detail="This dataset can only be changed with its edit token.")
+        raise HTTPException(status_code=403, detail="This dataset can only be changed in the browser that created it.")
     return dataset
 
 
@@ -157,10 +157,10 @@ def add_documents(dataset_id: str, batch: DocumentBatch, db: Session = Depends(g
     for i, item in enumerate(batch.documents):
         code = normalize_code(item.country)
         if not is_valid_code(code):
-            skipped.append({"row": i, "reason": f'"{item.country}" is not a country code (use e.g. VNM, CHN).'})
+            skipped.append({"row": i, "reason": f'"{item.country}" is not a country code (use one such as VNM or CHN).'})
             continue
         if not MIN_YEAR <= item.year <= MAX_YEAR:
-            skipped.append({"row": i, "reason": f"{item.year} is not a plausible year."})
+            skipped.append({"row": i, "reason": f"{item.year} is not a plausible year (use {MIN_YEAR}–{MAX_YEAR})."})
             continue
         if not item.text.strip():
             skipped.append({"row": i, "reason": "The text is empty."})

@@ -44,7 +44,7 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): AsyncState
 
 export function errorText(err: unknown): string {
   if (err instanceof Error) return err.message;
-  return "Something went wrong.";
+  return "Something went wrong. Try again.";
 }
 
 export const MetaContext = createContext<Meta | null>(null);

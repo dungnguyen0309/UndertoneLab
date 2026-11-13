@@ -6,7 +6,7 @@ export const META: Meta = {
     { id: "tone_balance", label: "Tone balance", explanation: "−1 = fully confrontational, +1 = fully conciliatory", higher_is_worse: false },
     { id: "hostility", label: "Hostile words / 1,000", explanation: "Hostile dictionary words per 1,000 words", higher_is_worse: true },
     { id: "cooperation", label: "Cooperative words / 1,000", explanation: "Cooperative dictionary words per 1,000 words", higher_is_worse: false },
-    { id: "vader_mean", label: "Avg sentiment (VADER)", explanation: "Mean VADER compound score per sentence", higher_is_worse: false },
+    { id: "vader_mean", label: "Average sentiment (VADER)", explanation: "Mean VADER compound score per sentence", higher_is_worse: false },
     { id: "negative_share", label: "Share of negative sentences", explanation: "Share of sentences with VADER ≤ −0.05", higher_is_worse: true },
   ],
   default_dictionaries: { hostile: ["sanction*", "war"], cooperative: ["dialogue", "cooperat*"] },

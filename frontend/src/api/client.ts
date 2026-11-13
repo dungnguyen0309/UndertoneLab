@@ -49,7 +49,7 @@ async function errorMessage(response: Response): Promise<string> {
   } catch {
     // not JSON (for example a proxy error page)
   }
-  if (response.status === 413) return "That is too large to upload.";
+  if (response.status === 413) return "That is too large to upload. Try a smaller file or fewer texts.";
   if (response.status >= 500) return "The server had a problem. Please try again in a minute.";
   return `Request failed (${response.status}).`;
 }

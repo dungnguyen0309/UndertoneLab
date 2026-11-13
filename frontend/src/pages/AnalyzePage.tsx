@@ -140,10 +140,7 @@ export default function AnalyzePage() {
     <>
       <div className="page-intro">
         <h1>Analyze a diplomatic text</h1>
-        <p>
-          A speech, joint statement or state-media article in English: its hostile and cooperative vocabulary, the
-          sentiment of every sentence, and how it compares with recent UN General Debate speeches.
-        </p>
+        <p>Hostile and cooperative wording in an English text, compared with UN General Debate speeches.</p>
       </div>
 
       <form className="card stack" onSubmit={analyze}>
@@ -173,7 +170,7 @@ export default function AnalyzePage() {
           <button type="submit" className="btn primary" disabled={busy}>{busy ? "Working…" : "Analyze"}</button>
           <button type="button" className="btn" onClick={() => {
             setText(SAMPLE_TEXT);
-            setFileNote("Sample text about the fictional Republic of Valdoria.");
+            setFileNote("Fictional sample text.");
           }}>Use sample text</button>
           <label className="btn" style={{ fontWeight: 600 }}>
             Upload .txt or .pdf
@@ -190,7 +187,7 @@ export default function AnalyzePage() {
         </div>
         <div className="row small muted">
           <span>
-            Dictionaries: {dictionaries.custom ? "your custom lists" : "default"} ·{" "}
+            Dictionaries: {dictionaries.custom ? "custom" : "default"} ·{" "}
             <Link to="/dictionaries">edit</Link>
           </span>
           {meta.context_model.available && (
@@ -247,7 +244,7 @@ function Results({ result, text, sectionRef, onEdit }: {
           && base.cooperation_share_below !== null && (
           <>
             <p data-testid="baseline-sentence">
-              Among the {base.statements.toLocaleString()} UN General Debate statements from {base.first_year}–{base.last_year},
+              Among the {base.statements.toLocaleString()} UN General Debate speeches from {base.first_year}–{base.last_year},
               its tone balance is {rank(base.tone_share_below)}. It uses hostile words more often than
               {" "}{share(base.hostility_share_below)} of them, and cooperative words more often than{" "}
               {share(base.cooperation_share_below)} of them.
@@ -266,8 +263,7 @@ function Results({ result, text, sectionRef, onEdit }: {
         compareLabel={base ? "UN avg" : undefined} skip="tone_balance" />
       <p className="muted small">
         {plural(result.counts.words, "word")} · {plural(result.counts.sentences, "sentence")} ·{" "}
-        {result.counts.hostile_hits.toLocaleString("en")} hostile and {result.counts.coop_hits.toLocaleString("en")} cooperative
-        dictionary words
+        {result.counts.hostile_hits.toLocaleString("en")} hostile and {result.counts.coop_hits.toLocaleString("en")} cooperative words
       </p>
 
       {/* The details in two tabs, kept mounted so a reading aloud carries on when the other tab is open */}
@@ -306,7 +302,7 @@ function Results({ result, text, sectionRef, onEdit }: {
         <div className="card">
           <div className="card-head">
             <h2>Sentence landscape</h2>
-            <span className="small muted">{plural(result.sentences.length, "sentence")} in reading order · tap one to find it in the table</span>
+            <span className="small muted">Select a sentence to find it in the table</span>
           </div>
           <Suspense fallback={<div className="landscape3d-stage" aria-hidden="true" />}>
             <SentenceLandscape sentences={result.sentences} onPick={(index) => {
@@ -328,12 +324,12 @@ function Results({ result, text, sectionRef, onEdit }: {
 
 /** The overall tone in words, from the tone balance (−1 all hostile … +1 all cooperative). */
 function verdict(toneBalance: number | null) {
-  if (toneBalance === null) return "No hostile or cooperative dictionary words found";
-  if (toneBalance >= 0.5) return "Clearly conciliatory";
-  if (toneBalance >= 0.1) return "Leaning conciliatory";
-  if (toneBalance > -0.1) return "Evenly balanced between hostile and cooperative words";
-  if (toneBalance > -0.5) return "Leaning confrontational";
-  return "Clearly confrontational";
+  if (toneBalance === null) return "No hostile or cooperative words found";
+  if (toneBalance >= 0.5) return "Clearly cooperative";
+  if (toneBalance >= 0.1) return "Leaning cooperative";
+  if (toneBalance > -0.1) return "Balanced";
+  if (toneBalance > -0.5) return "Leaning hostile";
+  return "Clearly hostile";
 }
 
 /** The tone balance against the UN average, after its label: ", below the UN average (+0.27)". A fact in ink, not
@@ -417,10 +413,7 @@ function SentenceTable({ sentences, contextUsed, focus }: {
         <h2>Sentence scores</h2>
         <button type="button" className="btn small" onClick={exportCsv}>Download CSV</button>
       </div>
-      <p className="muted small">
-        VADER rates each sentence from −1 (negative) to +1 (positive); Hostile and Cooperative count its dictionary
-        words. Select a column heading to sort by it.
-      </p>
+      <p className="muted small">VADER: −1 negative to +1 positive.</p>
       {/* on a phone the headings scroll out of view with the table, so the sorts are also a menu */}
       <label className="field inline narrow-only">
         Sort by

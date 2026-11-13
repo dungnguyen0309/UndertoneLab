@@ -33,13 +33,13 @@ export default function DatasetPage() {
           <p>{missing ? "It may have been deleted, or the link is incomplete." : dataset.error}</p>
         </div>
         <div className="row">
-          <Link className="btn" to="/datasets">Back to my datasets</Link>
+          <Link className="btn" to="/datasets">Back to My datasets</Link>
           {!missing && <button type="button" className="btn" onClick={dataset.reload}>Try again</button>}
           {known && (
             <button type="button" className="btn" onClick={() => {
               storage.forgetDataset(id);
               navigate("/datasets");
-            }}>Remove it from my list</button>
+            }}>Remove from My datasets</button>
           )}
         </div>
       </>
@@ -159,7 +159,7 @@ function DatasetView({ dataset, rows, rowsError, refresh }: {
             <p className="small muted">Not available: this dataset uses custom dictionaries, so the numbers are not comparable.</p>
           )}
           {compareUN && dataset.uses_default_dictionaries && !unComparable && unSummary.data && (
-            <p className="small muted">The UN data has no counts for this keyword.</p>
+            <p className="small muted">The UN General Debate has no counts for this keyword.</p>
           )}
           {unSeries.error && <Notice kind="error">{unSeries.error}</Notice>}
           <h2 style={{ marginTop: 16 }}>{label}</h2>
@@ -180,10 +180,7 @@ function DatasetView({ dataset, rows, rowsError, refresh }: {
           <Suspense fallback={<Loading label="Loading 3D…" />}>
             <RhetoricSpace series={spaceSeries} />
           </Suspense>
-          <p className="small muted">
-            Each line is one country&apos;s path through the years. Points above the shaded plane used more cooperative
-            than hostile words that year.
-          </p>
+          <p className="small muted">One line per country. Above the shaded plane: more cooperative than hostile words.</p>
         </div>
       )}
 
@@ -206,7 +203,7 @@ function DatasetView({ dataset, rows, rowsError, refresh }: {
         <>
           <div className="card">
             <h2>Add more texts</h2>
-            <CsvUploader submitLabel="Upload" onSubmit={async (parsed, progress) => {
+            <CsvUploader submitLabel="Add texts" onSubmit={async (parsed, progress) => {
               const result = await uploadDocuments(dataset.id, token, parsed.documents, parsed.lines,
                 meta.limits.max_batch_documents, progress);
               refresh();
@@ -216,9 +213,9 @@ function DatasetView({ dataset, rows, rowsError, refresh }: {
           <Settings dataset={dataset} token={token} onChange={refresh} />
           <div className="card">
             <h2>Delete this dataset</h2>
-            <p className="small muted">Removes the dataset and all its texts from the database. This cannot be undone.</p>
+            <p className="small muted">Deletes the dataset and all its texts. This cannot be undone.</p>
             <button type="button" className="btn danger" onClick={async () => {
-              if (!window.confirm(`Delete "${dataset.name}" and its ${plural(dataset.documents, "text")}?`)) return;
+              if (!window.confirm(`Delete "${dataset.name}" and its ${plural(dataset.documents, "text")}? This cannot be undone.`)) return;
               try {
                 await api.datasets.remove(dataset.id, token);
                 storage.forgetDataset(dataset.id);
@@ -286,7 +283,7 @@ function Documents({ id, token, onChange }: { id: string; token?: string; onChan
           <thead>
             <tr>
               <th>Country</th><th className="num">Year</th><th>Title / beginning</th>
-              <th className="num">Tone balance</th><th className="num">Hostile / 1,000</th>
+              <th className="num">Tone balance</th><th className="num">Hostile words / 1,000</th>
               {token && <th><span className="visually-hidden">Actions</span></th>}
             </tr>
           </thead>
@@ -304,7 +301,7 @@ function Documents({ id, token, onChange }: { id: string; token?: string; onChan
                 {token && (
                   <td>
                     <button type="button" className="btn link small" aria-label={`Delete ${d.title ? `"${d.title}"` : `the text from ${d.country}, ${d.year}`}`} onClick={async () => {
-                      if (!window.confirm("Delete this text?")) return;
+                      if (!window.confirm("Delete this text? This cannot be undone.")) return;
                       try {
                         await api.datasets.removeDocument(id, token, d.id);
                         page.reload();
@@ -312,7 +309,7 @@ function Documents({ id, token, onChange }: { id: string; token?: string; onChan
                       } catch (err) {
                         window.alert(errorText(err));
                       }
-                    }}>delete</button>
+                    }}>Delete</button>
                   </td>
                 )}
               </tr>
@@ -347,7 +344,7 @@ function Settings({ dataset, token, onChange }: { dataset: Dataset; token: strin
       </div>
       <p className="small muted">
         This dataset uses {dataset.uses_default_dictionaries ? "the default dictionaries" : "custom dictionaries"}.
-        {dictionariesDiffer ? " Your current dictionaries are different; rescoring applies them." : ""}
+        {dictionariesDiffer ? " The Dictionaries page has different terms; rescoring applies them." : ""}
       </p>
       {(keywordsDiffer || dictionariesDiffer) && (
         <Rescore id={dataset.id} token={token} onDone={onChange} label="Rescore all texts"
@@ -372,7 +369,7 @@ function Rescore({ id, token, onDone, label, change }: {
         setBusy(true);
         try {
           await rescoreAll(id, token, change, (done, remaining) => setStatus(`Rescored ${done}, ${remaining} left…`));
-          setStatus("Done.");
+          setStatus("All texts rescored.");
           onDone();
         } catch (err) {
           setStatus(errorText(err));

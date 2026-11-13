@@ -58,7 +58,7 @@ test("the assembly hall seats the year's delegations and plays the years", async
   await page.getByRole("tab", { name: "Assembly hall" }).click();
   await expect(page.getByRole("tab", { name: "Assembly hall" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('.hall3d[data-ready="true"] canvas')).toBeVisible();
-  await expect(page.getByText(/\d+ delegations spoke in \d{4}\./)).toBeVisible();
+  await expect(page.getByText(/\d+ countries spoke in \d{4}\./)).toBeVisible();
 
   const slider = page.getByLabel("Year shown in the hall");
   const min = await slider.getAttribute("min");

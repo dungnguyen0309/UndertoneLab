@@ -104,8 +104,8 @@ describe("balance scale", () => {
   it("names each block's words, most frequent first, then the rest", async () => {
     const { blockLabels } = await import("./BalanceScale");
     expect(blockLabels(4, [["sanctions", 2], ["hegemony", 1]], 1))
-      .toEqual(["sanctions", "sanctions", "hegemony", "other dictionary words"]);
-    expect(blockLabels(4, [["sanctions", 2], ["hegemony", 1]], 2)).toEqual(["sanctions", "hegemony, other dictionary words"]);
+      .toEqual(["sanctions", "sanctions", "hegemony", "other words"]);
+    expect(blockLabels(4, [["sanctions", 2], ["hegemony", 1]], 2)).toEqual(["sanctions", "hegemony, other words"]);
     expect(blockLabels(0, [], 1)).toEqual([]);
   });
 

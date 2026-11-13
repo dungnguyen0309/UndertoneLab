@@ -39,7 +39,7 @@ export default function CsvUploader({ submitLabel, onSubmit, onFileName, childre
       const result = parseDocumentsCsv(await file.text());
       if (result.documents.length > meta.limits.max_dataset_documents) {
         setError(`A dataset can hold at most ${meta.limits.max_dataset_documents.toLocaleString()} texts; ` +
-          `this file has ${result.documents.length.toLocaleString()}.`);
+          `this file has ${result.documents.length.toLocaleString()}. Split it across several datasets.`);
         return;
       }
       setParsed(result);
@@ -70,9 +70,8 @@ export default function CsvUploader({ submitLabel, onSubmit, onFileName, childre
   return (
     <div className="stack">
       <p className="small muted">
-        A CSV with the columns <strong>country</strong> (code such as VNM), <strong>year</strong> and{" "}
-        <strong>text</strong> (full English text), plus optional <strong>source</strong> and <strong>title</strong>.
-        Several texts per country and year are added up.{" "}
+        Columns: <strong>country</strong> (ISO code such as VNM), <strong>year</strong>, <strong>text</strong>; optional{" "}
+        <strong>source</strong>, <strong>title</strong>.{" "}
         <button type="button" className="btn link small" onClick={() => downloadText("sample_data.csv", SAMPLE_CSV)}>
           Download a sample CSV
         </button>
@@ -114,7 +113,7 @@ export default function CsvUploader({ submitLabel, onSubmit, onFileName, childre
           Added {plural(done.added, "text")}.
           {done.skipped.length > 0 && (
             <>
-              {" "}Skipped {done.skipped.length}:
+              {" "}Skipped {plural(done.skipped.length, "row")}:
               <ul>
                 {done.skipped.slice(0, 8).map((s) => <li key={`${s.line}-${s.reason}`}>Line {s.line}: {s.reason}</li>)}
                 {done.skipped.length > 8 && <li>…and {done.skipped.length - 8} more.</li>}

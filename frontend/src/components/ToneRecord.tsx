@@ -30,7 +30,7 @@ export default function ToneRecord({ histogram, value, average, years, shareBelo
   return (
     <figure className="tone-record" ref={box}>
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img"
-        aria-label={`Tone balance of ${counted.toLocaleString()} UN General Debate statements, ${years}: this text, `
+        aria-label={`Tone balance of ${counted.toLocaleString()} UN General Debate speeches, ${years}: this text, `
           + `${formatMetric("tone_balance", value)}, is higher than ${percent(shareBelow)} of them.`
           + (hasAverage ? ` The UN average is ${formatMetric("tone_balance", average)}.` : "")}>
         {histogram.map((n, i) => {
@@ -49,9 +49,8 @@ export default function ToneRecord({ histogram, value, average, years, shareBelo
         <text className="tone-record-axis" x={W} y={H - 4} textAnchor="end">+1 all cooperative</text>
       </svg>
       <figcaption className="small muted">
-        Each bar counts the UN statements of {years} with that tone balance, red where they lean confrontational and
-        blue where they lean conciliatory. The blue line marks this text
-        {hasAverage ? <>, the dashed line the UN average ({formatMetric("tone_balance", average)})</> : null}.
+        UN speeches of {years} by tone balance
+        {hasAverage ? <>; dashed line: UN average ({formatMetric("tone_balance", average)})</> : null}.
       </figcaption>
     </figure>
   );

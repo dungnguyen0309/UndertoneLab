@@ -14,7 +14,7 @@ export default function SaveToDataset({ text }: { text: string }) {
   const saved = useSavedDatasets();
   const id = useId();
   const [target, setTarget] = useState<string>(saved[0]?.id ?? NEW);
-  const [name, setName] = useState("My texts");
+  const [name, setName] = useState("Untitled dataset");
   const [country, setCountry] = useState("");
   const [year, setYear] = useState(String(new Date().getFullYear()));
   const [title, setTitle] = useState("");
@@ -37,7 +37,7 @@ export default function SaveToDataset({ text }: { text: string }) {
       let datasetName = saved.find((d) => d.id === target)?.name ?? name;
       let token = saved.find((d) => d.id === target)?.token;
       if (target === NEW || !token) {
-        const created = await createDataset(name.trim() || "My texts", meta.default_keywords, dictionaries.custom);
+        const created = await createDataset(name.trim() || "Untitled dataset", meta.default_keywords, dictionaries.custom);
         datasetId = created.dataset.id;
         datasetName = created.dataset.name;
         token = created.token;
@@ -59,7 +59,7 @@ export default function SaveToDataset({ text }: { text: string }) {
     <form className="card stack" onSubmit={submit} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Save to a dataset</h2>
       <p className="muted small">
-        Anyone with the dataset's link can read this text, so do not save confidential material.
+        Anyone with the dataset's link can read this text, so do not save confidential texts.
       </p>
       <div className="row">
         <div className="field">

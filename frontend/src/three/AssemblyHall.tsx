@@ -381,12 +381,12 @@ export default function AssemblyHall({ matrix, metricLabel, format, year, onYear
       </div>
       <div className="flags3d-view">
         <div className="hall3d-stage" ref={ref} role="img" aria-label={`The General Assembly hall in ${year}: `
-          + `${plural(present.seated.length, "delegation")}, each desk's column showing ${metricLabel}.`} />
+          + `${plural(present.seated.length, "country", "countries")}, each desk's column showing ${metricLabel}.`} />
         <ZoomButtons stage={stage} />
         {tip.item !== null && tipCountry && (
           <div className="tooltip view3d-tip" ref={tip.ref}>
             <div className="year">{speakerName(tipCountry.code, year, names[tipCountry.code] ?? tipCountry.name)} · {year}</div>
-            {tipValue === null ? <div>No statement this year</div> : (
+            {tipValue === null ? <div>No speech this year</div> : (
               <>
                 <div><strong>{format(tipValue)}</strong> {metricLabel}</div>
                 <div className="muted">Rank {present.rank.get(tip.item)} of {present.seated.length}</div>
@@ -403,9 +403,9 @@ export default function AssemblyHall({ matrix, metricLabel, format, year, onYear
         <span className="num">{format(hi)}</span>
       </div>
       <p className="small muted">
-        {plural(present.seated.length, "delegation")} spoke in {year}.{" "}
-        {scale.kind === "diverging" ? `Colour: ${metricLabel}; column height: distance from 0.`
-          : `Colour and column height: ${metricLabel}.`}{" "}
+        {plural(present.seated.length, "country", "countries")} spoke in {year}.{" "}
+        {scale.kind === "diverging" ? `Color: ${metricLabel}; column height: distance from 0.`
+          : `Color and column height: ${metricLabel}.`}{" "}
         {order === "value" ? "Seats run from the lowest value on the left to the highest on the right. " : ""}
         Flags mark the chart&apos;s countries. Select a desk to read the speech.
       </p>

@@ -217,7 +217,7 @@ export default function RhetoricSpace({ series, onPick }: Props) {
           <div className="year">{tip.item.label} · {tip.item.year}</div>
           <div className="row"><strong>{tip.item.hostility.toFixed(1)}</strong><span className="name">hostile / 1,000</span></div>
           <div className="row"><strong>{tip.item.cooperation.toFixed(1)}</strong><span className="name">cooperative / 1,000</span></div>
-          {pickRef.current && <div className="small muted">Click to read this speech</div>}
+          {pickRef.current && <div className="small muted">Select to read this speech</div>}
         </div>
       )}
       <div className="row space3d-bar">

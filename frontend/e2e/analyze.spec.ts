@@ -8,7 +8,7 @@ test("analyzes the sample text", async ({ page }) => {
   await expect(page.locator(".verdict-figure")).toContainText(/[+−]\d\.\d\d/);     // tone balance leads the record
   await expect(page.getByTestId("metric-tone_balance")).toHaveCount(0);            // so the strip leaves it out
   await expect(page.getByTestId("baseline-sentence")).toContainText(/hostile words more often than/);
-  await expect(page.getByText(/This is a short text/)).toBeVisible();      // the sample is under 500 words
+  await expect(page.getByText(/A short text \(/)).toBeVisible();      // the sample is under 500 words
   await expect(page.getByTestId("highlighted-text").locator("mark.hostile").first()).toBeVisible();
   await expect(page.getByTestId("highlighted-text").locator("mark.cooperative").first()).toBeVisible();
   await page.getByRole("tab", { name: "Sentences" }).click();
@@ -42,7 +42,7 @@ test("explains a text that is too short", async ({ page }) => {
 
 test("custom dictionaries change the scores and switch off the UN comparison", async ({ page }) => {
   await page.goto("/dictionaries");
-  await page.getByRole("textbox", { name: /Hostile words/ }).fill("sanction*");
+  await page.getByRole("textbox", { name: /Hostile terms/ }).fill("sanction*");
   await page.getByRole("button", { name: "Save dictionaries" }).click();
   await expect(page.getByText("Saved in this browser.")).toBeVisible();
 
@@ -50,7 +50,7 @@ test("custom dictionaries change the scores and switch off the UN comparison", a
   await page.getByRole("button", { name: "Use sample text" }).click();
   await page.getByRole("button", { name: "Analyze" }).click();
   await expect(page.getByText(/Custom dictionaries are in use/)).toBeVisible();
-  await expect(page.getByText(/1 hostile and \d+ cooperative dictionary words/)).toBeVisible();
+  await expect(page.getByText(/1 hostile and \d+ cooperative words/)).toBeVisible();
   await expect(page.getByTestId("baseline-sentence")).toHaveCount(0);
 
   await page.goto("/dictionaries");

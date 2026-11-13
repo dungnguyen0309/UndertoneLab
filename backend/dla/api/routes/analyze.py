@@ -58,9 +58,8 @@ def analyze(req: AnalyzeRequest):
         warnings.append("Custom dictionaries are in use, so the text is not compared with UN speeches.")
     if counts["words"] < config.SHORT_TEXT_WORDS:
         median = base.get("median_words") if base else None
-        typical = f" (UN statements have a median of {median:,} words)" if median else ""
-        warnings.append(f"This is a short text ({counts['words']:,} words). Rates per 1,000 words swing widely below "
-                        f"about {config.SHORT_TEXT_WORDS} words, so compare it with longer texts with care{typical}.")
+        typical = f"; UN speeches have a median of {median:,}" if median else ""
+        warnings.append(f"A short text ({counts['words']:,} words{typical}), so its rates per 1,000 words are unsteady.")
 
     context = {"available": context_model.available(), "used": False, "name": None}
     out_sentences = [asdict(s) | {"context": None} for s in sentences]

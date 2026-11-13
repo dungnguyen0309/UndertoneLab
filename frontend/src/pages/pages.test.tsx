@@ -48,7 +48,7 @@ describe("AnalyzePage", () => {
     await user.click(screen.getByRole("button", { name: "Analyze" }));
     expect(await screen.findByText("Custom dictionaries are in use.")).toBeInTheDocument();
     expect(JSON.parse(String(calls[0].init?.body)).hostile_terms).toEqual(["foo"]);
-    expect(screen.getByText(/your custom lists/)).toBeInTheDocument();
+    expect(screen.getByText(/Dictionaries: custom/)).toBeInTheDocument();
   });
 
   it("shows API errors to the user", async () => {
@@ -120,7 +120,7 @@ describe("DictionariesPage", () => {
   it("saves custom lists in the browser and resets to the defaults", async () => {
     const user = userEvent.setup();
     wrap(<DictionariesPage />);
-    const hostile = screen.getByRole("textbox", { name: /Hostile words/ });
+    const hostile = screen.getByRole("textbox", { name: /Hostile terms/ });
     expect(hostile).toHaveValue("sanction*, war");
     await user.clear(hostile);
     await user.type(hostile, "threat*, enemy");
@@ -129,7 +129,7 @@ describe("DictionariesPage", () => {
     await waitFor(() => expect(screen.getByText(/You are using custom dictionaries/)).toBeInTheDocument());
     await user.click(screen.getByRole("button", { name: "Reset to default" }));
     expect(storage.dictionaries()).toBeNull();
-    expect(screen.getByRole("textbox", { name: /Hostile words/ })).toHaveValue("sanction*, war");
+    expect(screen.getByRole("textbox", { name: /Hostile terms/ })).toHaveValue("sanction*, war");
   });
 });
 
@@ -142,11 +142,11 @@ describe("DictionariesPage counts", () => {
     ] } }) });
     const user = userEvent.setup();
     wrap(<DictionariesPage />);
-    await user.click(screen.getByRole("tab", { name: "Word counts" }));
+    await user.click(screen.getByRole("tab", { name: "Term counts" }));
     const words = async () => (await screen.findAllByRole("row")).slice(1).map((r) => r.querySelector("mark")?.textContent);
     expect(await words()).toEqual(["sanction*", "dialogue", "war"]);
     expect(screen.getByRole("row", { name: /dialogue/ })).toHaveTextContent("60%");
-    await user.click(screen.getByRole("button", { name: "Word" }));
+    await user.click(screen.getByRole("button", { name: "Term" }));
     expect(await words()).toEqual(["dialogue", "sanction*", "war"]);
     await user.selectOptions(screen.getByLabelText("Show"), "hostile");
     expect(await words()).toEqual(["sanction*", "war"]);

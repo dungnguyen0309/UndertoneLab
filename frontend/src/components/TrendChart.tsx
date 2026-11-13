@@ -36,7 +36,7 @@ interface Props {
 const AVERAGE_KEY = "__average";
 
 /** Year-by-year line chart: one fixed colour per series, optional average line and event markers. */
-export default function TrendChart({ series, average, averageLabel = "All-country average", events = [], format,
+export default function TrendChart({ series, average, averageLabel = "UN average", events = [], format,
   tickFormat, valueLabel, reloading }: Props) {
   const scheme = useColorScheme();
   // Chart chrome follows the page theme (see styles.css); series colours come from lib/colors.ts.

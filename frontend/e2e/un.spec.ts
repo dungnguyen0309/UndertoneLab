@@ -7,7 +7,7 @@ test("explores the UN General Debate data", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("UN General Debate");
   await expect(page.getByRole("img", { name: /Line chart/ })).toBeVisible();
   await expect(page.locator(".recharts-line-curve").first()).toBeVisible();
-  await expect(page.getByRole("list", { name: "Legend" }).first()).toContainText("All-country average");
+  await expect(page.getByRole("list", { name: "Legend" }).first()).toContainText("UN average");
 
   await openFilters(page);
   await page.getByLabel("Metric").selectOption("hostility");
@@ -60,7 +60,7 @@ test("shows the chart's numbers as a table and exports CSV", async ({ page, requ
 test("keeps the view in the address so it can be shared", async ({ page }) => {
   await page.goto("/un?m=negative_share&from=2000&to=2010&avg=0");
   await expect(page.getByRole("heading", { name: "Share of negative sentences" })).toBeVisible();
-  await expect(page.getByLabel("All-country average")).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "UN average" })).not.toBeChecked();
   await openFilters(page);
   await expect(page.getByRole("spinbutton", { name: "From" })).toHaveValue("2000");
   // the chosen tab is part of the address too, and the arrow keys move between tabs

@@ -29,7 +29,7 @@ export default function TermCounts() {
   if (counts.error) return <Notice kind="error" onRetry={counts.reload}>{counts.error}</Notice>;
   if (!counts.data) return <Loading />;
   const { statements, first_year, last_year } = counts.data;
-  if (!counts.data.terms.length) return <p className="empty">The word counts are not loaded yet.</p>;
+  if (!counts.data.terms.length) return <p className="empty">The term counts are not loaded yet.</p>;
 
   const header = (key: Sort, text: string, numeric = true) => (
     <th className={numeric ? "num" : undefined}
@@ -41,28 +41,28 @@ export default function TermCounts() {
   return (
     <div className="card">
       <div className="card-head">
-        <h2>How often each word occurs</h2>
+        <h2>How often each term occurs</h2>
         <div className="field inline">
           <label htmlFor="term-kind">Show</label>
           <select id="term-kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
-            <option value="all">All words</option>
-            <option value="hostile">Hostile words</option>
-            <option value="cooperative">Cooperative words</option>
+            <option value="all">All terms</option>
+            <option value="hostile">Hostile terms</option>
+            <option value="cooperative">Cooperative terms</option>
           </select>
         </div>
       </div>
       <p className="small muted">
-        In the {statements.toLocaleString("en")} UN General Debate statements, {first_year}–{last_year}, for the
-        default lists. A word ending in * counts every ending; a phrase is counted once, not also as its last word.
+        In the {statements.toLocaleString("en")} UN General Debate speeches, {first_year}–{last_year}, for the
+        default dictionaries. A term ending in * counts every ending; a phrase is counted once, not also as its last word.
       </p>
-      <div className="table-wrap tall narrow" tabIndex={0} role="region" aria-label="Dictionary words and how often they occur">
+      <div className="table-wrap tall narrow" tabIndex={0} role="region" aria-label="Dictionary terms and how often they occur">
         <table>
           <thead>
             <tr>
-              {header("term", "Word", false)}
-              <th>List</th>
+              {header("term", "Term", false)}
+              <th>Dictionary</th>
               {header("hits", "Times found")}
-              {header("statements", "Share of statements")}
+              {header("statements", "Share of speeches")}
             </tr>
           </thead>
           <tbody>

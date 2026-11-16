@@ -114,9 +114,9 @@ export default function SentenceLandscape({ sentences, onPick }: Props) {
   return (
     <div className="landscape3d" data-ready={stage ? "true" : "false"}>
       <div className="legend-keys small">
-        <span><i className="globe3d-swatch" style={{ background: HOSTILE }} /> hostile words</span>
-        <span><i className="globe3d-swatch" style={{ background: COOPERATIVE }} /> cooperative words</span>
-        <span>tile color: VADER score (red negative · blue positive)</span>
+        <span><i className="globe3d-swatch" style={{ background: HOSTILE }} /> Hostile words</span>
+        <span><i className="globe3d-swatch" style={{ background: COOPERATIVE }} /> Cooperative words</span>
+        <span>Tile color: VADER score, red negative to blue positive</span>
       </div>
       <div className="stage-box">
         <div className="landscape3d-stage" ref={ref} role="img"

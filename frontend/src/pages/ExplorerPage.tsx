@@ -675,7 +675,8 @@ function CloseReading({ inChart, others, country, year, years, onChange }: {
                 {listening && <NowReading sentence={flat[speech.current]} />}
               </div>
             </div>
-            <MetricCards metrics={statement.data.metrics} />
+            <MetricCards metrics={statement.data.metrics} compareTo={statement.data.averages}
+              compareLabel={`UN avg ${statement.data.year}`} />
             <MiniPlayer speech={speech} anchor={bar} what={`${name}'s speech`} />
             <div className="reading-body">
               <div className="reading-main">

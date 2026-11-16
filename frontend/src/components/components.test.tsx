@@ -7,7 +7,17 @@ import { META, mockFetch } from "../test/fixtures";
 import { HighlightedText } from "./common";
 import CountryPicker from "./CountryPicker";
 import MetricCards from "./MetricCards";
-import TrendChart from "./TrendChart";
+import TrendChart, { eventRows } from "./TrendChart";
+
+describe("eventRows", () => {
+  it("puts names that would overlap on different rows and keeps far-apart names on the first", () => {
+    const events = [{ year: 2001, label: "9/11" }, { year: 2003, label: "Iraq War" },
+      { year: 2022, label: "Russia–Ukraine" }, { year: 2023, label: "Gaza" }];
+    // 1990–2025 at 700px is 20px a year: 2001/2003 and 2022/2023 sit too close to share a row
+    expect(eventRows(events, 1990, 2025, 700)).toEqual([0, 1, 0, 1]);
+    expect(eventRows(events, 2000, 2025, 4000)).toEqual([0, 0, 0, 0]);
+  });
+});
 
 describe("HighlightedText", () => {
   it("marks dictionary words without interpreting HTML", () => {

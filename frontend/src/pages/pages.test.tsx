@@ -20,6 +20,28 @@ function wrap(children: ReactNode) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("AnalyzePage", () => {
+  it("ranks a long enough text's word rates among UN speeches", async () => {
+    mockFetch({ "/api/analyze": () => ({ body: { ...RESULT, counts: { ...RESULT.counts, words: 1200 } } }) });
+    const user = userEvent.setup();
+    wrap(<AnalyzePage />);
+    await user.click(screen.getByRole("button", { name: "Use sample text" }));
+    await user.click(screen.getByRole("button", { name: "Analyze" }));
+    expect(await screen.findByTestId("baseline-sentence")).toHaveTextContent("hostile words more often than 87% of them");
+  });
+
+  it("does not rank a short text's word rates, and puts its warning before the comparison", async () => {
+    mockFetch({ "/api/analyze": () => ({ body: { ...RESULT, warnings: ["A short text (12 words)."] } }) });
+    const user = userEvent.setup();
+    wrap(<AnalyzePage />);
+    await user.click(screen.getByRole("button", { name: "Use sample text" }));
+    await user.click(screen.getByRole("button", { name: "Analyze" }));
+    const sentence = await screen.findByTestId("baseline-sentence");
+    expect(sentence).toHaveTextContent("too short to compare");
+    expect(sentence).not.toHaveTextContent("more often than");
+    const warning = screen.getByText("A short text (12 words).");
+    expect(warning.compareDocumentPosition(sentence) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("analyzes the sample text and shows scores, highlights and sentences", async () => {
     const calls = mockFetch({ "/api/analyze": () => ({ body: { ...RESULT, highlights: [] } }) });
     const user = userEvent.setup();
@@ -28,9 +50,11 @@ describe("AnalyzePage", () => {
     expect(screen.getByRole("textbox", { name: "Text" })).toHaveValue(SAMPLE_TEXT);
     await user.click(screen.getByRole("button", { name: "Analyze" }));
 
-    expect(await screen.findByTestId("baseline-sentence")).toHaveTextContent("hostile words more often than 87% of them");
+    expect(await screen.findByTestId("baseline-sentence")).toHaveTextContent("its tone balance is");
     expect(screen.getByTestId("metric-hostility")).toHaveTextContent("83.3");
-    expect(screen.getByText("We welcome dialogue and cooperation.")).toBeInTheDocument();
+    // the sentence table marks the counted words inside each sentence
+    const cell = screen.getByText((_, el) => el?.tagName === "TD" && el.textContent === "We welcome dialogue and cooperation.");
+    expect(cell.querySelector("mark.cooperative")).not.toBeNull();
     const body = JSON.parse(String(calls[0].init?.body));
     expect(body.text).toBe(SAMPLE_TEXT);
     expect(body.hostile_terms).toBeUndefined();              // default dictionaries are not sent

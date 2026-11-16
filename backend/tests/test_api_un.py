@@ -110,6 +110,10 @@ def test_statement(demo_client):
     hostile = [s for s in body["sentences"] if s["kind"] == "hostile"]
     assert hostile and hostile[0]["highlights"]
     assert body["keywords"]["NATO"] == 0
+    # that year's all-country average, matching the average line of the series
+    series = demo_client.get("/api/un/series?countries=VLD&metric=hostility&start=2014&end=2014").json()
+    assert body["averages"]["hostility"] == pytest.approx(series["average"][0]["value"])
+    assert set(body["averages"]) == set(body["metrics"])
 
 
 def test_missing_statement(demo_client):

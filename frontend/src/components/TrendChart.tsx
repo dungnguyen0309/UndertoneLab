@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -63,13 +63,23 @@ export default function TrendChart({ series, average, averageLabel = "UN average
   const [picked, setPicked] = useState<string | null>(null);
   const hintId = useId();
   if (picked && !series.some((s) => s.key === picked)) setPicked(null);   // its country left the chart
-
   const hasData = series.some((s) => s.points.some((p) => p.value !== null));
+  // The chart's real width, so event names that would overlap can be put on different rows
+  const box = useRef<HTMLDivElement>(null);
+  const [boxWidth, setBoxWidth] = useState(900);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([entry]) => setBoxWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasData]);
+
   if (!hasData) return <p className="empty">No data for this selection.</p>;
 
   const first = years[0];
   const last = years[years.length - 1];
-  const shownEvents = events.filter((e) => e.year >= first && e.year <= last);
+  const shownEvents = events.filter((e) => e.year >= first && e.year <= last).sort((a, b) => a.year - b.year);
   // Year ticks on one round step all the way (1990, 2000, 2010…), not wherever the axis happens to divide
   const yearStep = last - first > 40 ? 10 : last - first > 15 ? 5 : last - first > 6 ? 2 : 1;
   const yearTicks: number[] = [];
@@ -80,10 +90,13 @@ export default function TrendChart({ series, average, averageLabel = "UN average
   // A legend entry picks out one line: the others fade but keep their colours, and it is drawn on top
   const focus = picked;
   const faded = (key: string) => focus !== null && key !== focus;
-  // On a phone the end labels would take a third of the plot and repeat the legend above it
-  const labelEnds = !narrow && series.length <= 4;
+  // On a phone the end labels would take a third of the plot and repeat the legend above it; labels that would sit on
+  // top of each other are dropped in endLabelPositions, so up to six lines keep theirs
+  const labelEnds = !narrow && series.length <= 6;
   const labelled = (key: string) => !narrow && ((labelEnds && !faded(key)) || key === focus);
   const endPoints = endLabelPositions(series.filter((s) => labelled(s.key)));   // spread only the labels shown
+  const rightMargin = !narrow && (labelEnds || focus) ? 108 : 16;
+  const eventRow = eventRows(shownEvents, first, last, Math.max(200, boxWidth - 44 - rightMargin));
 
   return (
     <figure style={{ margin: 0 }}>
@@ -116,10 +129,10 @@ export default function TrendChart({ series, average, averageLabel = "UN average
       {series.length > 1 && (
         <span id={hintId} className="visually-hidden">Shows this line on its own; select it again to show all.</span>
       )}
-      <div className={`chart-box${reloading ? " reloading" : ""}`} role="img"
+      <div className={`chart-box${reloading ? " reloading" : ""}`} role="img" ref={box}
         aria-label={`Line chart of ${valueLabel} by year, ${first}–${last}. The same values are in the table below.`}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart accessibilityLayer={false} data={rows} margin={{ top: eventLabels ? 60 : 12, right: !narrow && (labelEnds || focus) ? 108 : 16, bottom: 4, left: 0 }}>
+          <LineChart accessibilityLayer={false} data={rows} margin={{ top: eventLabels ? 60 : 12, right: rightMargin, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke={ink.grid} />
             <XAxis dataKey="year" type="number" domain={[first, last]} allowDecimals={false} ticks={yearTicks}
               tick={{ fill: ink.axis, fontSize: 12 }} tickLine={false} axisLine={{ stroke: ink.grid }} />
@@ -127,7 +140,7 @@ export default function TrendChart({ series, average, averageLabel = "UN average
               axisLine={false} width={narrow ? 36 : 44} domain={["auto", "auto"]} />
             {shownEvents.map((e, i) => (
               <ReferenceLine key={e.year} x={e.year} stroke={ink.grid} strokeWidth={1}
-                label={eventLabels ? { value: e.label, position: "top", fill: ink.axis, fontSize: 12, offset: 14 + 15 * (i % 3) }
+                label={eventLabels ? { value: e.label, position: "top", fill: ink.axis, fontSize: 12, offset: 14 + 15 * eventRow[i] }
                   : undefined} />
             ))}
             {average && (
@@ -207,6 +220,24 @@ function endLabelPositions(series: ChartSeries[]) {
     ends[c.key] = end;
   }
   return ends;
+}
+
+/**
+ * A row (0, 1 or 2) for each event name above the chart: the lowest row where it clears the names already placed,
+ * judged at the plot's real width (12px text, about 6.6px a character). With every row taken it goes where the last
+ * name ends furthest to the left.
+ */
+export function eventRows(events: { year: number; label: string }[], first: number, last: number, plotWidth: number) {
+  const pxPerYear = plotWidth / Math.max(1, last - first);
+  const ends: number[] = [];                  // right edge of the last name in each row
+  return events.map((e) => {
+    const x = (e.year - first) * pxPerYear;
+    const half = e.label.length * 3.3 + 6;
+    let row = ends.findIndex((end) => x - half > end);
+    if (row === -1) row = ends.length < 3 ? ends.length : ends.indexOf(Math.min(...ends));
+    ends[row] = x + half;
+    return row;
+  });
 }
 
 interface LabelProps {

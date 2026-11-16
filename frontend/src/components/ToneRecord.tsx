@@ -35,7 +35,7 @@ export default function ToneRecord({ histogram, value, average, years, shareBelo
           + (hasAverage ? ` The UN average is ${formatMetric("tone_balance", average)}.` : "")}>
         {histogram.map((n, i) => {
           const h = ((base - top) * n) / max;
-          // red, grey and blue around zero, split where the verdict's words change (±0.1)
+          // red, grey and green around zero, split where the verdict's words change (±0.1)
           const centre = -1 + ((i + 0.5) * 2) / histogram.length;
           const side = centre <= -0.1 ? " neg" : centre >= 0.1 ? " pos" : "";
           return <rect key={i} className={`tone-record-bar${side}`} x={i * band + 1} y={base - h} width={band - 2} height={h} />;

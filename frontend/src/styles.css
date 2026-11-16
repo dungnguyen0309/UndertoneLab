@@ -496,6 +496,79 @@ html:has(.nav[data-open]) {
   }
 }
 
+/* The sentence scores on a phone: each row a block, the sentence and then its numbers on one line, named by their
+   data-* labels, so a sort never ranks rows by a column scrolled out of sight. The page scrolls, not a box in it. */
+@media (max-width: 560px) {
+  .table-wrap.tall.sentence-table {     /* .tall: outranks the tall frame's rule further down */
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+  .sentence-table table,
+  .sentence-table tbody {
+    display: block;
+  }
+  /* gone, sort buttons included: each number carries its own label, and the Sort by menu sorts */
+  .sentence-table thead {
+    display: none;
+  }
+  .sentence-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--grid);
+  }
+  .sentence-table td {
+    border: 0;
+    padding: 0;
+  }
+  .sentence-table td.sentence-cell {
+    order: -1;
+    flex-basis: 100%;
+    min-width: 0;
+    margin-bottom: 4px;
+  }
+  .sentence-table td.num {
+    text-align: left;
+    color: var(--ink-2);
+  }
+  .sentence-table td[data-before]::before {
+    content: attr(data-before);
+    color: var(--muted);
+  }
+  .sentence-table td[data-after]::after {
+    content: attr(data-after);
+    color: var(--muted);
+  }
+}
+
+/* A sentence picked in the landscape reads under it */
+.landscape-pick p {
+  margin: 12px 0 0;
+}
+
+.landscape-pick p + p {
+  margin-top: 4px;
+}
+
+/* A result panel opened from the sticky tab bar starts below the header and the bar */
+.results [role="tabpanel"] {
+  scroll-margin-top: 120px;
+}
+
+.btn.upload {
+  font-weight: 600;
+}
+
+/* On a phone the text box grows with its text, so a finger on it scrolls the page, not the box */
+@media (max-width: 560px) {
+  textarea {
+    field-sizing: content;
+    min-height: 12em;
+  }
+}
+
 #root {
   min-height: 100vh;
   display: flex;
@@ -523,11 +596,13 @@ main.container {
   margin-bottom: 6px;
 }
 
-/* 56ch of Jost (whose zero is wide) holds about 78 characters a line */
+/* 72ch of Jost (whose zero is wide) holds about 100 characters, so a one-sentence line fits on one line on a desktop;
+   balanced, it breaks into even lines where it has to wrap */
 .page-intro p {
   color: var(--banner-ink-2);
   margin-bottom: 0;
-  max-width: 56ch;
+  max-width: 72ch;
+  text-wrap: balance;
 }
 
 .page-intro p + p {
@@ -613,16 +688,17 @@ main.container {
   }
 }
 
+/* Short enough that nothing waits on it: everything is in place within about 0.7s */
 @media (prefers-reduced-motion: no-preference) {
   .page-intro h1 {
-    animation: title-in 1s var(--ease-open) backwards;
+    animation: title-in 0.6s var(--ease-open) backwards;
   }
   .page-intro p {
-    animation: rise-in 1s var(--ease-open) 0.12s backwards;
+    animation: rise-in 0.55s var(--ease-open) 0.08s backwards;
   }
   main > :not(.page-intro) {
-    animation: rise-in 1s var(--ease-open) backwards;
-    animation-delay: calc(var(--rise-step, 0) * 70ms);
+    animation: rise-in 0.55s var(--ease-open) backwards;
+    animation-delay: calc(var(--rise-step, 0) * 40ms);
   }
   main > :nth-child(2) { --rise-step: 1; }
   main > :nth-child(3) { --rise-step: 2; }
@@ -634,8 +710,8 @@ main.container {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     main > :not(.page-intro) {
-      animation: rise-in 1s var(--ease-open) backwards, view-rise linear backwards;
-      animation-delay: calc(var(--rise-step, 0) * 70ms), 0s;
+      animation: rise-in 0.55s var(--ease-open) backwards, view-rise linear backwards;
+      animation-delay: calc(var(--rise-step, 0) * 40ms), 0s;
       animation-timeline: auto, view();
       animation-range: normal, entry 0% entry 220px;
     }
@@ -830,7 +906,8 @@ input[aria-invalid="true"] {
   border-color: var(--bad);
 }
 
-/* Diverging around zero, as everywhere tone balance is drawn: red, grey, blue */
+/* Diverging around zero in the colours of the words themselves: red hostile, grey, green cooperative. It sits beside
+   the highlighted words, so it speaks their colours; the side's position and axis label carry it without colour. */
 .tone-record-bar {
   fill: #d3dbe2;
 }
@@ -840,7 +917,7 @@ input[aria-invalid="true"] {
 }
 
 .tone-record-bar.pos {
-  fill: var(--tint-2);
+  fill: #b9e2cf;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -849,6 +926,9 @@ input[aria-invalid="true"] {
   }
   .tone-record-bar.neg {
     fill: rgba(230, 103, 103, 0.38);
+  }
+  .tone-record-bar.pos {
+    fill: rgba(60, 194, 147, 0.34);
   }
 }
 
@@ -1969,8 +2049,9 @@ progress {
   background: var(--hostile-line);
 }
 
+/* negative sentiment is neither wording colour nor any country's: a plain grey */
 .dot.negative {
-  background: #eda100;
+  background: var(--muted);
 }
 
 .dot.cooperative {

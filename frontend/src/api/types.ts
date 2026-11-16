@@ -161,6 +161,8 @@ export interface Statement {
   session: number;
   counts: Counts;
   metrics: Metrics;
+  /** That year's average over all countries. */
+  averages: Metrics;
   keywords: Record<string, number | null>;
   sentences: NotableSentence[];
 }

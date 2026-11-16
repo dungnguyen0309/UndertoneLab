@@ -217,6 +217,7 @@ class Statement(BaseModel):
     session: int
     counts: Counts
     metrics: Metrics
+    averages: Metrics       # that year's average over all countries, for "vs UN avg"
     keywords: dict[str, float | None]
     sentences: list[NotableSentence]
 

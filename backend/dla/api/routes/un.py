@@ -132,6 +132,9 @@ def statement(country: str, year: int, db: Session = Depends(get_db)):
     counts = {c: getattr(row, c) for c in analysis.COUNT_COLUMNS}
     sentences = db.scalars(select(UNSentence).where(UNSentence.country_code == code, UNSentence.year == year)
                            .order_by(UNSentence.id)).all()
+    # That year's all-country average of each metric, the same mean the series' average line draws
+    means = db.execute(select(*(func.avg(getattr(UNCountryYear, m)) for m in analysis.METRICS))
+                       .where(UNCountryYear.year == year)).one()
     return {
         "country": code,
         "name": country_name(code),
@@ -139,6 +142,7 @@ def statement(country: str, year: int, db: Session = Depends(get_db)):
         "session": row.session,
         "counts": counts,
         "metrics": {m: getattr(row, m) for m in analysis.METRICS},
+        "averages": {m: None if v is None else float(v) for m, v in zip(analysis.METRICS, means, strict=True)},
         "keywords": {k.keyword: k.per_1000 for k in sorted(row.keywords, key=lambda k: k.keyword)},
         "sentences": [{"kind": s.kind, "score": s.score, "position": s.position, "sentence": s.sentence,
                        "highlights": analysis.highlight_spans(s.sentence, *DEFAULT_RX)}

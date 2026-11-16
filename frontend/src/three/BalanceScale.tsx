@@ -133,7 +133,8 @@ export default function BalanceScale({ hostile, cooperative, hostileTerms, coopT
       tick.rotation.z = phi - Math.PI / 2;
       dial.add(tick);
       if (!text) continue;
-      const label = textSprite(text, { color: gold ? (dark ? "#f0d77a" : "#8a6d33") : ink, height: small ? 0.12 : 0.11,
+      // tall enough to read at the stage's size on a phone (about 12px), not only on a wide screen
+      const label = textSprite(text, { color: gold ? (dark ? "#f0d77a" : "#8a6d33") : ink, height: small ? 0.17 : 0.14,
         weight: gold ? 600 : 500 });
       label.position.set(Math.cos(phi) * (gold ? 0.7 : 0.6), Math.sin(phi) * (gold ? 0.7 : 0.6), 0.01);
       dial.add(label);

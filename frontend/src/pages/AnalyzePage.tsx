@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { Link } from "react-router";
 import { api, ApiError } from "../api/client";
-import type { AnalyzeResult, Reading, SentenceScore } from "../api/types";
-import { HighlightKeys, Limitations, Notice } from "../components/common";
+import type { AnalyzeResult, Reading, ReadingSentence, SentenceScore } from "../api/types";
+import { HighlightedText, HighlightKeys, Limitations, Notice } from "../components/common";
 import { ListenBar, MiniPlayer, ReadingText, useFlatReading } from "../components/Listen";
 import MetricCards from "../components/MetricCards";
 import ToneRecord from "../components/ToneRecord";
@@ -29,6 +29,8 @@ export const SAMPLE_TEXT =
   "Valdoria extends the hand of friendship to every nation willing to engage on the basis of equality and goodwill.";
 
 type SortKey = "original" | "hostile" | "negative" | "cooperative";
+
+const SLOW_NOTE = "Starting the server. The first request after a quiet spell can take about 20 seconds.";
 
 // The text and the last result outlive a visit to another page and a reload, for as long as the tab stays open.
 // Storage can be full or blocked; the page then works as before and forgets on leaving.
@@ -68,12 +70,24 @@ export default function AnalyzePage() {
   // `retry`: the error came from sending the text and may pass, so the notice offers Try again
   const [error, setError] = useState<{ message: string; retry?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The free server sleeps between visits, so the first request can take a while: say so after a few seconds
+  const [slow, setSlow] = useState(false);
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [useContext, setUseContext] = useState(false);
   const [empty, setEmpty] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const results = useRef<HTMLElement>(null);
   const textBox = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    setSlow(false);
+    if (!busy) return;
+    const timer = window.setTimeout(() => {
+      setSlow(true);
+      setAnnouncement(SLOW_NOTE);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
 
   useEffect(() => keep("text", text), [text]);
   useEffect(() => keep("result", result && { result, text: analyzedText, custom: dictionaries.custom ?? null }),
@@ -100,6 +114,7 @@ export default function AnalyzePage() {
     setEmpty(false);
     setBusy(true);
     setError(null);
+    setAnnouncement("Analyzing the text…");
     try {
       const custom = dictionaries.custom
         ? { hostile_terms: dictionaries.custom.hostile, coop_terms: dictionaries.custom.cooperative }
@@ -111,6 +126,7 @@ export default function AnalyzePage() {
       // A rejected text (too short, too long) fails again unchanged; a lost connection or a server error may not
       const retry = !(err instanceof ApiError) || err.status === 0 || err.status === 429 || err.status >= 500;
       setError({ message: errorText(err), retry });
+      setAnnouncement("");
     } finally {
       setBusy(false);
     }
@@ -172,7 +188,7 @@ export default function AnalyzePage() {
             setText(SAMPLE_TEXT);
             setFileNote("Fictional sample text.");
           }}>Use sample text</button>
-          <label className="btn" style={{ fontWeight: 600 }}>
+          <label className="btn upload">
             Upload .txt or .pdf
             <input type="file" accept=".txt,.pdf,text/plain,application/pdf" className="visually-hidden"
               onChange={(e) => {
@@ -185,6 +201,8 @@ export default function AnalyzePage() {
             setFileNote(null);
           }}>Clear</button>}
         </div>
+        {/* screen readers hear it through the page's status region, which is always mounted */}
+        {slow && <p className="muted small">{SLOW_NOTE}</p>}
         <div className="row small muted">
           <span>
             Dictionaries: {dictionaries.custom ? "custom" : "default"} ·{" "}
@@ -218,9 +236,34 @@ export default function AnalyzePage() {
 function Results({ result, text, sectionRef, onEdit }: {
   result: AnalyzeResult; text: string; sectionRef: Ref<HTMLElement>; onEdit: () => void;
 }) {
+  const meta = useMeta();
   const base = result.baseline;
+  // A short text's rates per 1,000 words swing on a word or two, so it is not ranked by them (the server warns too)
+  const short = result.counts.words < meta.limits.short_text_words;
   const [focus, setFocus] = useState<number | null>(null);
   const [tab, setTab] = useState<"words" | "sentences">("words");
+  // Each scored sentence's piece of the reading, which carries its highlighted words
+  const pieces = useMemo(() => new Map(result.reading.flat().filter((s) => s.index !== null)
+    .map((s) => [s.index as number, s])), [result.reading]);
+  // A new result starts with nothing picked, so the caption never labels a sentence of the new text
+  const [focusOf, setFocusOf] = useState(result);
+  if (focusOf !== result) {
+    setFocusOf(result);
+    setFocus(null);
+  }
+  const picked = focus === null ? undefined : result.sentences.find((s) => s.index === focus);
+  // From the sticky tab bar far down a panel, the new panel opens at its top rather than at the old depth
+  const switched = useRef(false);
+  const choose = (key: "words" | "sentences") => {
+    switched.current = key !== tab;
+    setTab(key);
+  };
+  useEffect(() => {
+    if (!switched.current) return;
+    switched.current = false;
+    const panel = document.getElementById(`result-panel-${tab}`);
+    if (panel && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: "start" });
+  }, [tab]);
   return (
     <section aria-label="Results" className="results" tabIndex={-1} ref={sectionRef}>
       <div className="card record">
@@ -233,21 +276,28 @@ function Results({ result, text, sectionRef, onEdit }: {
               <h2 className="verdict-lead">{verdict(result.metrics.tone_balance)}</h2>
               {result.metrics.tone_balance !== null && (
                 <span className="small muted">
-                  Tone balance{standing(result.metrics.tone_balance, base?.averages.tone_balance)}
+                  Tone balance{standing(result.metrics.tone_balance, base?.averages.tone_balance)} · −1 only hostile
+                  words, +1 only cooperative
                 </span>
               )}
             </div>
           </div>
           <button type="button" className="btn small" onClick={onEdit}>Edit the text</button>
         </div>
+        {/* the caveats come before the comparison they qualify */}
+        {result.warnings.map((w) => <Notice key={w} kind="warn">{w}</Notice>)}
         {base && base.tone_share_below !== null && base.hostility_share_below !== null
           && base.cooperation_share_below !== null && (
           <>
             <p data-testid="baseline-sentence">
               Among the {base.statements.toLocaleString()} UN General Debate speeches from {base.first_year}–{base.last_year},
-              its tone balance is {rank(base.tone_share_below)}. It uses hostile words more often than
-              {" "}{share(base.hostility_share_below)} of them, and cooperative words more often than{" "}
-              {share(base.cooperation_share_below)} of them.
+              its tone balance is {rank(base.tone_share_below)}.{" "}
+              {short ? "It is too short to compare how often it uses hostile and cooperative words with theirs." : (
+                <>
+                  It uses hostile words more often than {share(base.hostility_share_below)} of them, and cooperative
+                  words more often than {share(base.cooperation_share_below)} of them.
+                </>
+              )}
             </p>
             {base.tone_histogram.length > 0 && result.metrics.tone_balance !== null && (
               <ToneRecord histogram={base.tone_histogram} value={result.metrics.tone_balance}
@@ -256,7 +306,6 @@ function Results({ result, text, sectionRef, onEdit }: {
             )}
           </>
         )}
-        {result.warnings.map((w) => <Notice key={w} kind="warn">{w}</Notice>)}
       </div>
       {/* tone balance leads the record above, so the strip leaves it out */}
       <MetricCards metrics={result.metrics} compareTo={base?.averages}
@@ -270,12 +319,12 @@ function Results({ result, text, sectionRef, onEdit }: {
       <div className="view-tabs" role="tablist" aria-label="Result details" onKeyDown={(e) => {
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
         const next = tab === "words" ? "sentences" : "words";
-        setTab(next);
-        document.getElementById(`result-tab-${next}`)?.focus();
+        choose(next);
+        document.getElementById(`result-tab-${next}`)?.focus({ preventScroll: true });
       }}>
         {([["words", "Words"], ["sentences", "Sentences"]] as const).map(([key, label]) => (
           <button key={key} id={`result-tab-${key}`} type="button" role="tab" aria-selected={tab === key}
-            aria-controls={`result-panel-${key}`} tabIndex={tab === key ? 0 : -1} onClick={() => setTab(key)}>{label}</button>
+            aria-controls={`result-panel-${key}`} tabIndex={tab === key ? 0 : -1} onClick={() => choose(key)}>{label}</button>
         ))}
       </div>
 
@@ -298,19 +347,36 @@ function Results({ result, text, sectionRef, onEdit }: {
       </div>
 
       <div role="tabpanel" id="result-panel-sentences" aria-labelledby="result-tab-sentences" hidden={tab !== "sentences"}>
-        <SentenceTable sentences={result.sentences} contextUsed={result.context_model.used} focus={focus} />
+        <SentenceTable sentences={result.sentences} pieces={pieces} contextUsed={result.context_model.used}
+          focus={focus} customDictionaries={!result.default_dictionaries}
+          baselineYears={base ? `${base.first_year}-${base.last_year}` : ""} />
         <div className="card">
           <div className="card-head">
             <h2>Sentence landscape</h2>
-            <span className="small muted">Select a sentence to find it in the table</span>
+            <span className="small muted">Select a sentence to read it here</span>
           </div>
           <Suspense fallback={<div className="landscape3d-stage" aria-hidden="true" />}>
-            <SentenceLandscape sentences={result.sentences} onPick={(index) => {
-              setFocus(index);
-              stopGlide();
-              document.getElementById(`sentence-${index}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
-            }} />
+            <SentenceLandscape sentences={result.sentences} onPick={setFocus} />
           </Suspense>
+          {/* the picked sentence reads here, next to the view it was picked in; the table row is marked too */}
+          <div className="landscape-pick" aria-live="polite">
+            {picked && (
+              <>
+                <p>
+                  <strong>Sentence {picked.index + 1}.</strong>{" "}
+                  <SentenceText sentence={picked.sentence} piece={pieces.get(picked.index)} />
+                </p>
+                <p className="small muted">
+                  VADER {fixed(picked.vader, 2)} · {picked.hostile_hits} hostile · {picked.coop_hits} cooperative ·{" "}
+                  <button type="button" className="btn link small" onClick={() => {
+                    stopGlide();
+                    document.getElementById(`sentence-${picked.index}`)
+                      ?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+                  }}>Find it in the table</button>
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
       <Limitations />
@@ -380,9 +446,16 @@ function HighlightedCard({ reading }: { reading: Reading }) {
   );
 }
 
-function SentenceTable({ sentences, contextUsed, focus }: {
-  sentences: SentenceScore[]; contextUsed: boolean; focus: number | null;
+/** A scored sentence with its counted words marked, when its piece of the reading is the same text. */
+function SentenceText({ sentence, piece }: { sentence: string; piece?: ReadingSentence }) {
+  return piece && piece.text === sentence ? <HighlightedText text={sentence} spans={piece.highlights} /> : <>{sentence}</>;
+}
+
+function SentenceTable({ sentences, pieces, contextUsed, focus, customDictionaries, baselineYears }: {
+  sentences: SentenceScore[]; pieces: Map<number, ReadingSentence>; contextUsed: boolean; focus: number | null;
+  customDictionaries: boolean; baselineYears: string;
 }) {
+  const meta = useMeta();
   const [sort, setSort] = useState<SortKey>("hostile");
   const sorted = useMemo(() => {
     const s = [...sentences];
@@ -392,11 +465,15 @@ function SentenceTable({ sentences, contextUsed, focus }: {
     return s;
   }, [sentences, sort]);
 
+  // Every row carries how it was scored, so a file read months later still says which dictionaries, comparison and
+  // version produced it
   const exportCsv = () => {
+    const how = { dictionaries: customDictionaries ? "custom" : "default", un_comparison: baselineYears,
+      app_version: meta.version, exported_on: new Date().toISOString().slice(0, 10) };
     const rows = sentences.map((s) => ({ number: s.index + 1, sentence: s.sentence, vader: s.vader,
-      hostile_words: s.hostile_hits, cooperative_words: s.coop_hits, context_label: s.context?.label ?? "" }));
+      hostile_words: s.hostile_hits, cooperative_words: s.coop_hits, context_label: s.context?.label ?? "", ...how }));
     downloadText("sentence_scores.csv", toCsv(rows, ["number", "sentence", "vader", "hostile_words",
-      "cooperative_words", ...(contextUsed ? ["context_label"] : [])]));
+      "cooperative_words", ...(contextUsed ? ["context_label"] : []), ...Object.keys(how)]));
   };
 
   // Sortable headings as on the dictionaries' word counts: # and VADER run up (most negative first), the counts down
@@ -413,7 +490,8 @@ function SentenceTable({ sentences, contextUsed, focus }: {
         <h2>Sentence scores</h2>
         <button type="button" className="btn small" onClick={exportCsv}>Download CSV</button>
       </div>
-      <p className="muted small">VADER: −1 negative to +1 positive.</p>
+      <p className="muted small">VADER, a general-purpose sentiment model, scores each sentence from −1 negative to +1
+        positive.</p>
       {/* on a phone the headings scroll out of view with the table, so the sorts are also a menu */}
       <label className="field inline narrow-only">
         Sort by
@@ -424,7 +502,7 @@ function SentenceTable({ sentences, contextUsed, focus }: {
           <option value="original">Original order</option>
         </select>
       </label>
-      <div className="table-wrap tall" tabIndex={0} role="region" aria-label="Sentence scores">
+      <div className="table-wrap tall sentence-table" tabIndex={0} role="region" aria-label="Sentence scores">
         <table>
           <thead>
             <tr>
@@ -439,12 +517,14 @@ function SentenceTable({ sentences, contextUsed, focus }: {
           <tbody>
             {sorted.map((s) => (
               <tr key={s.index} id={`sentence-${s.index}`} className={s.index === focus ? "focused" : undefined}>
-                <td className="num">{s.index + 1}</td>
-                <td className="sentence-cell">{s.sentence}</td>
-                <td className="num">{fixed(s.vader, 2)}</td>
-                <td className="num">{s.hostile_hits}</td>
-                <td className="num">{s.coop_hits}</td>
-                {contextUsed && <td>{s.context ? `${s.context.label} (${Math.round(s.context.score * 100)}%)` : "–"}</td>}
+                {/* the data-* labels name each number when a phone shows the row as a block */}
+                <td className="num" data-before="#">{s.index + 1}</td>
+                <td className="sentence-cell"><SentenceText sentence={s.sentence} piece={pieces.get(s.index)} /></td>
+                <td className="num" data-before="VADER ">{fixed(s.vader, 2)}</td>
+                <td className="num" data-after=" hostile">{s.hostile_hits}</td>
+                <td className="num" data-after=" cooperative">{s.coop_hits}</td>
+                {contextUsed && <td data-before="Context model: ">
+                  {s.context ? `${s.context.label} (${Math.round(s.context.score * 100)}%)` : "–"}</td>}
               </tr>
             ))}
           </tbody>

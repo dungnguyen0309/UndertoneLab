@@ -2,11 +2,12 @@ import { useMemo, useRef } from "react";
 import { useMediaQuery } from "./media";
 
 // Categorical palette (validated for colour-vision deficiencies in both modes).
-// Slots are assigned in fixed order and stay with the country, never with its rank. The greens come sixth and eighth,
-// so the first four countries never wear the colour that means cooperative wording.
+// Slots are assigned in fixed order and stay with the country, never with its rank. The orange-red comes fifth and the
+// greens sixth and eighth, so the first four countries never wear a colour near hostile red or cooperative green.
+// This order passes the colour-vision checks in both modes (worst neighbouring pair ΔE 9.2).
 export const PALETTE = {
-  light: ["#2a78d6", "#eb6834", "#8f3f71", "#eda100", "#e87ba4", "#008300", "#6250d6", "#1baf7a"],
-  dark: ["#3987e5", "#d95926", "#c070a8", "#c98500", "#d55181", "#008300", "#9085e9", "#199e70"],
+  light: ["#2a78d6", "#e87ba4", "#eda100", "#8f3f71", "#eb6834", "#1baf7a", "#6250d6", "#008300"],
+  dark: ["#3987e5", "#d55181", "#c98500", "#c070a8", "#d95926", "#199e70", "#9085e9", "#008300"],
 };
 export const AVERAGE_COLOR = { light: "#898781", dark: "#a3a29b" };
 

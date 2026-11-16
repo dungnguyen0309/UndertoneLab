@@ -250,7 +250,7 @@ export default function FlagLine({ matrix, metricLabel, format, year, onYearChan
       <YearPlayer years={matrix.years} year={year} onYearChange={onYearChange} label="Year shown by the flags" />
       <p className="small muted">
         Pole height: {metricLabel}.{average !== null && <> Blue line: UN average, {format(average)}.</>}{" "}
-        Half-mast: no speech that year. Select a flag to read the speech.
+        Lowered flag: no speech that year. Select a flag to read the speech.
       </p>
     </div>
   );

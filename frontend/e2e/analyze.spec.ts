@@ -1,21 +1,25 @@
 import { expect, test } from "@playwright/test";
 import { analyzeSample, expectNoHorizontalScroll, openFromMenu, watchErrors } from "./helpers";
 
-test("analyzes the sample text", async ({ page }) => {
+test("analyzes the sample text", async ({ page, isMobile }) => {
   const noErrors = watchErrors(page);
   await analyzeSample(page);
 
   await expect(page.locator(".verdict-figure")).toContainText(/[+−]\d\.\d\d/);     // tone balance leads the record
   await expect(page.getByTestId("metric-tone_balance")).toHaveCount(0);            // so the strip leaves it out
-  await expect(page.getByTestId("baseline-sentence")).toContainText(/hostile words more often than/);
-  await expect(page.getByText(/A short text \(/)).toBeVisible();      // the sample is under 500 words
+  // the sample is under 500 words: warned about, and not ranked by its word rates
+  await expect(page.getByText(/A short text \(/)).toBeVisible();
+  await expect(page.getByTestId("baseline-sentence")).toContainText(/too short to compare/);
   await expect(page.getByTestId("highlighted-text").locator("mark.hostile").first()).toBeVisible();
   await expect(page.getByTestId("highlighted-text").locator("mark.cooperative").first()).toBeVisible();
   await page.getByRole("tab", { name: "Sentences" }).click();
-  const sentences = page.getByRole("table").last();
-  await expect(sentences.getByRole("row")).toHaveCount(11);           // header + 10 sentences
-  await sentences.getByRole("button", { name: "VADER" }).click();             // sort by the column heading
-  await expect(sentences.getByRole("row").nth(1)).toContainText("−0.");    // a real minus sign
+  const sentences = page.locator(".sentence-table");
+  await expect(sentences.locator("tbody tr")).toHaveCount(10);
+  await expect(sentences.locator("tbody tr").first().locator("mark").first()).toBeVisible();   // the counted words
+  // sort by the column heading; a phone shows each row as a block, without headings, and sorts with the menu
+  if (isMobile) await page.getByLabel("Sort by").selectOption("negative");
+  else await sentences.getByRole("button", { name: "VADER" }).click();
+  await expect(sentences.locator("tbody tr").first()).toContainText("−0.");    // a real minus sign
   await expectNoHorizontalScroll(page);
   noErrors();
 });

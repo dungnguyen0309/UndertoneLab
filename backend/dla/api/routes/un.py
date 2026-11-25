@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ... import analysis, config, un_data
 from ...countries import country_name, normalize_code
 from ...models import UNCountryYear, UNKeywordRate, UNSentence, UNTermCount, UNText
-from ..deps import get_db, public_cache
+from ..deps import PUBLIC_CACHE, get_db, public_cache
 from ..schemas import Matrix, Ranking, SeriesResponse, Shift, Statement, StatementText, TermCounts, UNSummary
 
 router = APIRouter(prefix="/un", tags=["un"], dependencies=[Depends(public_cache)])
@@ -210,4 +210,5 @@ def export_csv(countries: str = CountriesParam, start: int | None = None, end: i
     for row_id, code, *values in rows:
         writer.writerow([code, country_name(code), *values, *[rates.get((row_id, k)) for k in keywords]])
     return Response(content="\ufeff" + buffer.getvalue(), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="un_general_debate_scores.csv"'})
+                    headers={"Cache-Control": PUBLIC_CACHE if rows else "no-store",
+                             "Content-Disposition": 'attachment; filename="un_general_debate_scores.csv"'})

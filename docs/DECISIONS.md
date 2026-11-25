@@ -413,3 +413,16 @@ already prevents).
 - Left as they are, by the owner's earlier choices: the page-open motion (§25), the menu button's place and the
   banner. The wheel glide that §25 left out was added later at the owner's request (`frontend/src/lib/media.ts`);
   it steps aside for scroll boxes, number fields, pinch zoom and the views above when Ctrl is held.
+
+## 30. Keeping server CPU low on the Vercel Hobby plan
+The Hobby plan allows about 4 hours of function CPU a month, shared by every project on the team; going over pauses
+them all.
+- `/api/meta` (fetched on every page view) and the UN CSV export now send the same public cache header as the other
+  UN routes (`deps.PUBLIC_CACHE`), so repeat requests are served by the CDN. An empty export is never cached.
+- `frontend/public/robots.txt` keeps crawlers off the export, datasets and API docs. It does not block all of
+  `/api/`, because every page needs `/api/meta` to render.
+- A Vercel Firewall rule (set in the dashboard/CLI, not in this repo) limits POST requests to `/api/` to 30 per
+  minute per IP, answering 429 above that.
+- `maxDuration` stays at 60 s: the largest upload the app allows (2.5M characters with 500 keywords) took about
+  43 s of CPU in a local test.
+- No keep-warm or uptime pings: `/api/health` also wakes the Neon database.

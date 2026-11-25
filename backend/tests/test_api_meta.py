@@ -26,7 +26,9 @@ def test_endpoints_return_503_when_database_is_down(client, broken_database):
 
 
 def test_meta(client):
-    body = client.get("/api/meta").json()
+    r = client.get("/api/meta")
+    assert "s-maxage" in r.headers["cache-control"]
+    body = r.json()
     assert [m["id"] for m in body["metrics"]] == ["tone_balance", "hostility", "cooperation", "vader_mean",
                                                  "negative_share"]
     assert "sanction*" in body["default_dictionaries"]["hostile"]

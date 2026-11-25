@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/un/export.csv
+Disallow: /api/datasets/
+Disallow: /api/docs
+Disallow: /api/openapi.json

@@ -1,5 +1,5 @@
 """Health check and the static facts the frontend needs (metrics, dictionaries, limits)."""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import func, select
 
@@ -8,6 +8,7 @@ from ...config import ConfigError
 from ...db import new_session
 from ...events import EVENTS
 from ...models import UNCountryYear
+from ..deps import public_cache
 from ..schemas import Health, Meta
 
 router = APIRouter(tags=["meta"])
@@ -32,7 +33,7 @@ def health():
     return JSONResponse(status_code=200 if body["status"] == "ok" else 503, content=body)
 
 
-@router.get("/meta", response_model=Meta)
+@router.get("/meta", response_model=Meta, dependencies=[Depends(public_cache)])
 def meta():
     """Metric definitions, default dictionaries and keywords, key events and upload limits."""
     return {

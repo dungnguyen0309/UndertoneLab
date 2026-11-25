@@ -12,6 +12,9 @@ def get_db():
         session.close()
 
 
+# UN data changes only when the pipeline runs, so let browsers and Vercel's CDN cache it.
+PUBLIC_CACHE = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+
+
 def public_cache(response: Response):
-    """UN data changes only when the pipeline runs, so let browsers and Vercel's CDN cache it."""
-    response.headers["Cache-Control"] = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400"
+    response.headers["Cache-Control"] = PUBLIC_CACHE

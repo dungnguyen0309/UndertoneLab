@@ -66,17 +66,17 @@ function Explorer({ summary }: { summary: UNSummary }) {
   const showAverage = params.get("avg") !== "0";
   const showEvents = params.get("ev") !== "0";
 
-  // From the latest address, not this render's: two changes in a row (From, then To) must both stay.
-  // Filters replace the history entry; a change of view adds one, so Back returns to the previous view.
+  // Built on the address as it is now, not on this render's params (nor the setter's `prev`, which is the same
+  // render's copy): BrowserRouter writes the address at once and re-renders later, so two changes in a row
+  // (From, then To) must both stay. Filters replace the history entry; a change of view adds one, so Back returns
+  // to the previous view.
   const update = (changes: Record<string, string | null>, { push = false } = {}) => {
-    setParams((prev) => {
-      const next = new URLSearchParams(prev);
-      for (const [k, v] of Object.entries(changes)) {
-        if (v === null) next.delete(k);
-        else next.set(k, v);
-      }
-      return next;
-    }, { replace: !push });
+    const next = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v === null) next.delete(k);
+      else next.set(k, v);
+    }
+    setParams(next, { replace: !push });
   };
 
   const colors = useCountryColors(countries);

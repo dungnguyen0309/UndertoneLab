@@ -73,6 +73,12 @@ describe("CountryPicker", () => {
     expect(screen.getByText("United States")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Remove Russia" }));
     expect(screen.queryByText("Russia")).not.toBeInTheDocument();
+    // focus moves to the chip that took its place, then to the box once none is left
+    expect(screen.getByRole("button", { name: "Remove Vietnam" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "Remove United States" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(input).toHaveFocus();
   });
 
   it("stops at the maximum", async () => {

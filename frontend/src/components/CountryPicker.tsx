@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CloseIcon } from "./icons";
 
 /** Short names people type for countries whose listed name differs. */
@@ -26,6 +26,17 @@ export default function CountryPicker({ options, value, onChange, max, colors, l
   const [note, setNote] = useState<string | null>(null);
   const byCode = new Map(options.map((o) => [o.code, o]));
   const full = value.length >= max;
+  // After a chip is removed, focus goes to the chip that took its place (or the box, when none is left),
+  // so a keyboard user does not land on the page itself
+  const chips = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const removed = useRef<number | null>(null);
+  useEffect(() => {
+    if (removed.current === null) return;
+    const buttons = chips.current?.querySelectorAll("button") ?? [];
+    (buttons[Math.min(removed.current, buttons.length - 1)] ?? box.current)?.focus();
+    removed.current = null;
+  }, [value]);
 
   const add = (raw: string) => {
     const query = raw.trim().toLowerCase();
@@ -58,17 +69,20 @@ export default function CountryPicker({ options, value, onChange, max, colors, l
       <label htmlFor={id}>
         {label} <span className="hint">({value.length}/{max})</span>
       </label>
-      <div className="chips" aria-live="polite">
-        {value.map((code) => (
+      <div className="chips" aria-live="polite" ref={chips}>
+        {value.map((code, i) => (
           <span className="chip" key={code}>
             <span className="swatch" style={{ background: colors[code] }} aria-hidden="true" />
             {byCode.get(code)?.name ?? code}
             <button type="button" aria-label={`Remove ${byCode.get(code)?.name ?? code}`}
-              onClick={() => onChange(value.filter((c) => c !== code))}><CloseIcon /></button>
+              onClick={() => {
+                removed.current = i;
+                onChange(value.filter((c) => c !== code));
+              }}><CloseIcon /></button>
           </span>
         ))}
       </div>
-      <input id={id} type="search" list={`${id}-list`} value={text} disabled={full}
+      <input id={id} ref={box} type="search" list={`${id}-list`} value={text} disabled={full}
         aria-describedby={note ? `${id}-note` : undefined}
         placeholder={full ? `Maximum ${max}. Remove one to add another` : "Type a country name or code…"}
         onChange={(e) => {

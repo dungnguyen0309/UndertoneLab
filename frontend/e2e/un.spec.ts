@@ -69,4 +69,26 @@ test("keeps the view in the address so it can be shared", async ({ page }) => {
   await page.getByRole("tab", { name: "Rhetoric space" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Close reading" })).toBeFocused();
   await expect(page).toHaveURL(/v=read/);
+  // a change of view is a step in the history: Back returns to the view before it
+  await page.goBack();
+  await expect(page).toHaveURL(/v=space/);
+});
+
+test("keeps both years when From and To are set one after the other", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a keyboard flow; phones fold the filters and type with the on-screen keyboard");
+  await page.goto("/un");
+  await openFilters(page);
+  const from = page.getByLabel("From", { exact: true });
+  const to = page.getByLabel("To", { exact: true });
+  // typed straight through without pauses, as a hurried keyboard user does (the demo data starts in 2000)
+  await from.selectText();
+  await page.keyboard.type("2005");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("2010");
+  await page.keyboard.press("Tab");
+  await expect(page).toHaveURL(/from=2005/);
+  await expect(page).toHaveURL(/to=2010/);
+  await expect(from).toHaveValue("2005");
+  await expect(to).toHaveValue("2010");
 });

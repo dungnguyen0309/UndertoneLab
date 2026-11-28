@@ -66,13 +66,17 @@ function Explorer({ summary }: { summary: UNSummary }) {
   const showAverage = params.get("avg") !== "0";
   const showEvents = params.get("ev") !== "0";
 
-  const update = (changes: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(changes)) {
-      if (v === null) next.delete(k);
-      else next.set(k, v);
-    }
-    setParams(next, { replace: true });
+  // From the latest address, not this render's: two changes in a row (From, then To) must both stay.
+  // Filters replace the history entry; a change of view adds one, so Back returns to the previous view.
+  const update = (changes: Record<string, string | null>, { push = false } = {}) => {
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      for (const [k, v] of Object.entries(changes)) {
+        if (v === null) next.delete(k);
+        else next.set(k, v);
+      }
+      return next;
+    }, { replace: !push });
   };
 
   const colors = useCountryColors(countries);
@@ -121,7 +125,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
 
   /** Show a tab from its top: when the tab bar is held under the header, the page returns to it. */
   const chooseView = (next: View) => {
-    update({ v: next === "trend" ? null : next });
+    if (next !== view) update({ v: next === "trend" ? null : next }, { push: true });
     const anchor = document.getElementById("views");
     if (anchor && anchor.getBoundingClientRect().top < 0) anchor.scrollIntoView?.({ block: "start" });
   };
@@ -129,7 +133,7 @@ function Explorer({ summary }: { summary: UNSummary }) {
   /** Open a speech from anywhere on the page: Close reading shows it, the page goes there and focus moves to its
    *  heading. Any delegation can be read, whether or not it is in the chart. */
   const openSpeech = useCallback((code: string, y: number) => {
-    update({ v: "read", r: `${code}-${y}` });
+    update({ v: "read", r: `${code}-${y}` }, { push: true });
     setArrivals((n) => n + 1);
   }, [params]);
   // Once Close reading has rendered with the chosen speech, go there and move focus to its heading

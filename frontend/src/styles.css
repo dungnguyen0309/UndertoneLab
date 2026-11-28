@@ -165,7 +165,7 @@ body {
   margin: 0;
   background: var(--plane);
   color: var(--ink);
-  font: 300 16.5px/1.6 var(--sans);
+  font: 300 1.03125rem/1.6 var(--sans);   /* 16.5px at the browser's default size; follows the reader's text size */
   overflow-x: hidden;
 }
 
@@ -563,7 +563,7 @@ html:has(.nav[data-open]) {
 
 /* On a phone the text box grows with its text, so a finger on it scrolls the page, not the box */
 @media (max-width: 560px) {
-  textarea {
+  .field textarea {           /* .field: outranks the general 40px minimum further down */
     field-sizing: content;
     min-height: 12em;
   }
@@ -696,7 +696,8 @@ main.container {
   .page-intro p {
     animation: rise-in 0.55s var(--ease-open) 0.08s backwards;
   }
-  main > :not(.page-intro) {
+  /* not the results: the page scrolls to them as they arrive, and a shifted box would land under the header */
+  main > :not(.page-intro, .results) {
     animation: rise-in 0.55s var(--ease-open) backwards;
     animation-delay: calc(var(--rise-step, 0) * 40ms);
   }
@@ -709,7 +710,7 @@ main.container {
 /* Browsers without scroll-driven animations show these at rest */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main > :not(.page-intro) {
+    main > :not(.page-intro, .results) {
       animation: rise-in 0.55s var(--ease-open) backwards, view-rise linear backwards;
       animation-delay: calc(var(--rise-step, 0) * 40ms), 0s;
       animation-timeline: auto, view();
@@ -977,6 +978,8 @@ input[aria-invalid="true"] {
 .save-details > summary {
   list-style: none;
   width: fit-content;
+  max-width: 100%;
+  white-space: normal;      /* wraps at large text instead of running off a phone */
   margin-bottom: 12px;
 }
 
@@ -985,11 +988,18 @@ input[aria-invalid="true"] {
 }
 
 /* The result's answer: the tone balance as the one lead figure, about 1.4 times the strip's figures */
+/* It wraps rather than run off the screen when the text is large */
 .verdict {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 4px 14px;
   min-width: 0;
+}
+
+.verdict > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .verdict .verdict-lead {

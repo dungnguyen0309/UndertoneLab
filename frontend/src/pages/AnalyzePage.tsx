@@ -308,7 +308,9 @@ function Results({ result, text, sectionRef, onEdit }: {
         )}
       </div>
       {/* tone balance leads the record above, so the strip leaves it out */}
-      <MetricCards metrics={result.metrics} compareTo={base?.averages}
+      {/* a short text is not compared on its word rates, here as in the record above */}
+      <MetricCards metrics={result.metrics}
+        compareTo={base && short ? { ...base.averages, hostility: null, cooperation: null } : base?.averages}
         compareLabel={base ? "UN avg" : undefined} skip="tone_balance" />
       <p className="muted small">
         {plural(result.counts.words, "word")} · {plural(result.counts.sentences, "sentence")} ·{" "}
